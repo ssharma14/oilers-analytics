@@ -1,10 +1,10 @@
-node_modules/                                                                                                           
-  dist/                                                                                                                         
-  .env                                                                                                                          
-  client/node_modules/                                                                                                          
-  client/dist/                                                                                                                  
-  server/node_modules/                                                                                                          
-  server/dist/
+node_modules/
+dist/
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
 
 # build/backup archives
 *.zip

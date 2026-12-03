@@ -3,6 +3,7 @@ import cors from 'cors';
 import playersRouter from './routes/players';
 import gamesRouter from './routes/games';
 import statsRouter from './routes/stats';
+import { parseIdQuery, parseSeason } from './validation';
 import { getOilersRoster, getTeamStats, getOilersSchedule, getPlayerStats } from './services/nhlApi';
 
 const app = express();
@@ -13,7 +14,6 @@ const corsOptions = {
   origin: process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',')
     : ['http://localhost:5173', 'http://localhost:3001', 'https://sshrishti.com', 'https://www.sshrishti.com'],
-  credentials: true,
 };
 app.use(cors(corsOptions));
 app.use(express.json());
@@ -32,9 +32,13 @@ app.get('/api/health', (req, res) => {
 // This significantly reduces cold-start impact by batching all initial API calls
 app.get('/api/initial', async (req, res) => {
   try {
-    const season = (req.query.season as string) || '20252026';
-    const player1Id = parseInt(req.query.player1 as string) || 8478402; // McDavid
-    const player2Id = parseInt(req.query.player2 as string) || 8477934; // Draisaitl
+    const season = parseSeason(req.query.season);
+    const player1Id = parseIdQuery(req.query.player1, 8478402); // McDavid
+    const player2Id = parseIdQuery(req.query.player2, 8477934); // Draisaitl
+    if (season === null || player1Id === null || player2Id === null) {
+      res.status(400).json({ error: 'Invalid season or player id' });
+      return;
+    }
 
     // Fetch all initial data in parallel
     const [roster, teamStats, scheduleData, player1Stats, player2Stats] = await Promise.all([

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getOilersRoster, getPlayerStats } from '../services/nhlApi';
+import { requireNumericParam } from '../validation';
 
 const router = Router();
 
@@ -15,9 +16,9 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/players/:id - Get specific player stats
-router.get('/:id', async (req, res) => {
+router.get('/:id', requireNumericParam('id'), async (req, res) => {
   try {
-    const playerId = parseInt(req.params.id);
+    const playerId = Number(req.params.id);
     const player = await getPlayerStats(playerId);
     res.json(player);
   } catch (error) {

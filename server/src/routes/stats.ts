@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { getTeamStats, getGamePlayByPlay, getOilersSchedule } from '../services/nhlApi';
+import { getTeamStats, getGamePlayByPlay } from '../services/nhlApi';
+import { requireNumericParam } from '../validation';
 
 const router = Router();
 
@@ -14,59 +15,49 @@ router.get('/team', async (req, res) => {
   }
 });
 
-// GET /api/stats/corsi/:gameId - Calculate Corsi for a game
-router.get('/corsi/:gameId', async (req, res) => {
+// GET /api/stats/corsi/:gameId - Corsi (all shot attempts) for a game
+router.get('/corsi/:gameId', requireNumericParam('gameId'), async (req, res) => {
   try {
-    const gameId = parseInt(req.params.gameId);
+    const gameId = Number(req.params.gameId);
     const pbp = await getGamePlayByPlay(gameId);
 
-    // Corsi events: shots on goal, missed shots, blocked shots, goals
+    // Corsi events: shots on goal, missed shots, blocked shots, goals.
+    // eventOwnerTeamId is the team that took the attempt (checked against
+    // real NHL data: for blocked shots it is the shooting team, not the
+    // blocker). Shootout attempts aren't part of Corsi.
     const corsiEvents = ['shot-on-goal', 'missed-shot', 'blocked-shot', 'goal'];
+    const homeTeamId = pbp.homeTeam.id;
 
-    // Group events by period and time for flow chart
-    const events = pbp.plays
-      .filter(play => corsiEvents.includes(play.typeDescKey))
-      .map(play => ({
-        period: play.periodDescriptor.number,
-        time: play.timeInPeriod,
-        timeRemaining: play.timeRemaining,
-        type: play.typeDescKey,
-        situationCode: play.situationCode // First digit is away strength, second is home
-      }));
-
-    // Calculate running Corsi differential
-    // Situation code: first 2 digits = away skaters/goalies, last 2 = home skaters/goalies
-    // Example: "1551" = 1 away goalie, 5 away skaters, 5 home skaters, 1 home goalie
     let homeCorsi = 0;
     let awayCorsi = 0;
 
-    const corsiFlow = events.map((event, index) => {
-      // Determine which team took the shot based on zone and other factors
-      // For simplicity, we'll use situationCode to determine 5v5 and track both teams
-      // In real implementation, you'd need to check which team took the shot
+    const flow = pbp.plays
+      .filter(play =>
+        corsiEvents.includes(play.typeDescKey) &&
+        play.periodDescriptor.periodType !== 'SO' &&
+        play.details?.eventOwnerTeamId !== undefined)
+      .map(play => {
+        play.details!.eventOwnerTeamId === homeTeamId ? homeCorsi++ : awayCorsi++;
+        return {
+          period: play.periodDescriptor.number,
+          time: play.timeInPeriod,
+          timeRemaining: play.timeRemaining,
+          type: play.typeDescKey,
+          situationCode: play.situationCode,
+          homeCorsi,
+          awayCorsi,
+          differential: homeCorsi - awayCorsi,
+        };
+      });
 
-      // For now, alternate based on index (this is simplified - real implementation would check team)
-      if (index % 2 === 0) {
-        homeCorsi++;
-      } else {
-        awayCorsi++;
-      }
-
-      return {
-        ...event,
-        homeCorsi,
-        awayCorsi,
-        differential: homeCorsi - awayCorsi
-      };
-    });
-
+    const total = homeCorsi + awayCorsi;
     res.json({
       homeCorsi,
       awayCorsi,
       corsiFor: homeCorsi,
       corsiAgainst: awayCorsi,
-      corsiPercent: homeCorsi / (homeCorsi + awayCorsi) * 100,
-      flow: corsiFlow
+      corsiPercent: total ? (homeCorsi / total) * 100 : 50,
+      flow,
     });
   } catch (error) {
     console.error('Error calculating Corsi:', error);

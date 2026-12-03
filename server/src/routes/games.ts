@@ -1,12 +1,17 @@
 import { Router } from 'express';
 import { getOilersSchedule, getGamePlayByPlay, getGameLanding, extractShots } from '../services/nhlApi';
+import { parseSeason, requireNumericParam } from '../validation';
 
 const router = Router();
 
 // GET /api/games - Get Oilers schedule
 router.get('/', async (req, res) => {
   try {
-    const season = (req.query.season as string) || '20252026';
+    const season = parseSeason(req.query.season);
+    if (season === null) {
+      res.status(400).json({ error: 'Invalid season' });
+      return;
+    }
     const games = await getOilersSchedule(season);
 
     // Filter to only completed games and sort by date descending
@@ -23,9 +28,9 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/games/:id - Get specific game details
-router.get('/:id', async (req, res) => {
+router.get('/:id', requireNumericParam('id'), async (req, res) => {
   try {
-    const gameId = parseInt(req.params.id);
+    const gameId = Number(req.params.id);
     const landing = await getGameLanding(gameId);
     res.json(landing);
   } catch (error) {
@@ -35,9 +40,9 @@ router.get('/:id', async (req, res) => {
 });
 
 // GET /api/games/:id/shots - Get shots for a game
-router.get('/:id/shots', async (req, res) => {
+router.get('/:id/shots', requireNumericParam('id'), async (req, res) => {
   try {
-    const gameId = parseInt(req.params.id);
+    const gameId = Number(req.params.id);
     const pbp = await getGamePlayByPlay(gameId);
     const shots = extractShots(pbp);
 
@@ -62,9 +67,9 @@ router.get('/:id/shots', async (req, res) => {
 });
 
 // GET /api/games/:id/play-by-play - Get full play-by-play
-router.get('/:id/play-by-play', async (req, res) => {
+router.get('/:id/play-by-play', requireNumericParam('id'), async (req, res) => {
   try {
-    const gameId = parseInt(req.params.id);
+    const gameId = Number(req.params.id);
     const pbp = await getGamePlayByPlay(gameId);
     res.json(pbp);
   } catch (error) {
@@ -74,9 +79,9 @@ router.get('/:id/play-by-play', async (req, res) => {
 });
 
 // GET /api/games/:id/scorers - Get goal scorers for a game
-router.get('/:id/scorers', async (req, res) => {
+router.get('/:id/scorers', requireNumericParam('id'), async (req, res) => {
   try {
-    const gameId = parseInt(req.params.id);
+    const gameId = Number(req.params.id);
     const pbp = await getGamePlayByPlay(gameId);
 
     // Build roster map for player names
