@@ -8,6 +8,7 @@ import {
   Tooltip,
   Legend
 } from 'chart.js';
+import type { TooltipItem } from 'chart.js';
 import type { GameScorer } from '../../hooks/useNHLData';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
@@ -60,7 +61,7 @@ export function GameScorers({ scorers, title = 'Game Goal Scorers' }: GameScorer
         bodyColor: '#fff',
         padding: 12,
         callbacks: {
-          title: (context: any) => {
+          title: (context: TooltipItem<'bar'>[]) => {
             const idx = context[0].dataIndex;
             return scorers[idx].name;
           },

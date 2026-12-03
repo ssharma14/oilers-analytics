@@ -131,3 +131,25 @@ export interface PlayerComparisonData {
   plusMinus: number;
   toi: number;
 }
+
+// Type for NHL API player landing response
+export interface NHLPlayerResponse {
+  firstName: { default: string };
+  lastName: { default: string };
+  featuredStats?: {
+    regularSeason?: {
+      subSeason?: {
+        goals?: number;
+        assists?: number;
+        points?: number;
+        shots?: number;
+        plusMinus?: number;
+      };
+    };
+  };
+  careerTotals?: {
+    regularSeason?: {
+      avgToi?: string;
+    };
+  };
+}

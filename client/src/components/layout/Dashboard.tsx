@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Header } from './Header';
 import { ShotMap } from '../visualizations/ShotMap';
 import { GameFlow } from '../visualizations/GameFlow';
@@ -16,6 +16,7 @@ import {
   usePlayerStats
 } from '../../hooks/useNHLData';
 import { formatPercent } from '../../utils/statsCalculations';
+import type { NHLPlayerResponse } from '../../types/hockey';
 
 // Default player IDs (McDavid and Draisaitl)
 const MCDAVID_ID = 8478402;
@@ -48,30 +49,8 @@ function LoadingScreen({ message }: { message: string }) {
   );
 }
 
-// Type for NHL API player landing response
-interface NHLPlayerResponse {
-  firstName: { default: string };
-  lastName: { default: string };
-  featuredStats?: {
-    regularSeason?: {
-      subSeason?: {
-        goals?: number;
-        assists?: number;
-        points?: number;
-        shots?: number;
-        plusMinus?: number;
-      };
-    };
-  };
-  careerTotals?: {
-    regularSeason?: {
-      avgToi?: string;
-    };
-  };
-}
-
 // Helper to transform NHL API player data to PlayerComparisonData format
-function transformPlayerData(playerData: NHLPlayerResponse | null): { name: string; goals: number; assists: number; points: number; shots: number; plusMinus: number; toi: number } | null {
+function transformPlayerData(playerData: NHLPlayerResponse | null | undefined): { name: string; goals: number; assists: number; points: number; shots: number; plusMinus: number; toi: number } | null {
   if (!playerData?.featuredStats?.regularSeason?.subSeason) return null;
 
   const stats = playerData.featuredStats.regularSeason.subSeason;
@@ -93,7 +72,7 @@ function transformPlayerData(playerData: NHLPlayerResponse | null): { name: stri
 }
 
 export function Dashboard() {
-  const [selectedGameId, setSelectedGameId] = useState<number | null>(null);
+  const [pickedGameId, setSelectedGameId] = useState<number | null>(null);
   const [selectedPlayer1, setSelectedPlayer1] = useState<number | null>(MCDAVID_ID);
   const [selectedPlayer2, setSelectedPlayer2] = useState<number | null>(DRAISAITL_ID);
 
@@ -104,6 +83,9 @@ export function Dashboard() {
   const roster = initialData?.roster || null;
   const games = initialData?.games || null;
   const teamStats = initialData?.teamStats || null;
+
+  // Until the user picks a game, show the most recent one
+  const selectedGameId = pickedGameId ?? games?.[0]?.id ?? null;
 
   // Fetch game-specific data (only after a game is selected)
   const { data: shots } = useGameShots(selectedGameId);
@@ -125,13 +107,6 @@ export function Dashboard() {
   // Transform player data
   const player1Data = transformPlayerData(player1StatsRaw);
   const player2Data = transformPlayerData(player2StatsRaw);
-
-  // Auto-select first game if none selected
-  useEffect(() => {
-    if (!selectedGameId && games && games.length > 0) {
-      setSelectedGameId(games[0].id);
-    }
-  }, [games, selectedGameId]);
 
   // Show loading screen while initial data loads
   if (initialLoading) {

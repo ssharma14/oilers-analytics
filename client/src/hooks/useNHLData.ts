@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from 'axios';
-import type { Player, Game, Shot, XGLeader, TeamStats, CorsiData } from '../types/hockey';
+import type { Player, Game, Shot, XGLeader, TeamStats, CorsiData, NHLPlayerResponse } from '../types/hockey';
 
 // Use relative URL in development (proxied by Vite), absolute URL in production
 const API_BASE = import.meta.env.DEV
@@ -23,7 +23,7 @@ export function useServerWarmup() {
       try {
         await axios.get(`${API_BASE}/health`, { timeout: 60000 }); // 60s timeout for cold start
         if (!cancelled) setStatus('connected');
-      } catch (error) {
+      } catch {
         if (!cancelled) {
           if (retryCount < maxRetries) {
             setRetryCount(prev => prev + 1);
@@ -48,8 +48,8 @@ interface InitialData {
   roster: Player[];
   games: Game[];
   teamStats: TeamStats;
-  player1Stats: any;
-  player2Stats: any;
+  player1Stats: NHLPlayerResponse | null;
+  player2Stats: NHLPlayerResponse | null;
 }
 
 // Hook to fetch all initial data in one request
@@ -191,7 +191,7 @@ export function useTeamStats() {
 
 // Hook for player stats
 export function usePlayerStats(playerId: number | null) {
-  return useApiCall(
+  return useApiCall<NHLPlayerResponse | null>(
     async () => {
       if (!playerId) return null;
       const response = await axios.get(`${API_BASE}/players/${playerId}`);
