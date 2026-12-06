@@ -9,7 +9,7 @@ import {
   Legend
 } from 'chart.js';
 import type { TooltipItem } from 'chart.js';
-import type { GameScorer } from '../../hooks/useNHLData';
+import type { GameScorer } from '../../types/hockey';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 

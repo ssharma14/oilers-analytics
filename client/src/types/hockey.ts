@@ -57,7 +57,7 @@ export interface Game {
 export interface TeamInfo {
   id: number;
   abbrev: string;
-  placeName: { default: string };
+  placeName?: { default: string };
   score?: number;
   logo?: string;
 }
@@ -94,6 +94,13 @@ export interface CorsiFlowPoint {
   homeCorsi: number;
   awayCorsi: number;
   differential: number;
+}
+
+// Oilers goal scorers in one game
+export interface GameScorer {
+  name: string;
+  goals: number;
+  teamId?: number;
 }
 
 // xG types

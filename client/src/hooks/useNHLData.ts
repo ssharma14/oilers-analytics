@@ -1,6 +1,11 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
-import type { Player, Game, Shot, XGLeader, TeamStats, CorsiData, NHLPlayerResponse } from '../types/hockey';
+import { useQuery } from '@apollo/client/react';
+import {
+  DASHBOARD_QUERY,
+  GAME_DETAIL_QUERY,
+  PLAYER_STATS_QUERY,
+} from '../graphql/queries';
 
 // Use relative URL in development (proxied by Vite), absolute URL in production
 const API_BASE = import.meta.env.DEV
@@ -43,189 +48,40 @@ export function useServerWarmup() {
   return { status, retryCount };
 }
 
-// Interface for combined initial data response
-interface InitialData {
-  roster: Player[];
-  games: Game[];
-  teamStats: TeamStats;
-  player1Stats: NHLPlayerResponse | null;
-  player2Stats: NHLPlayerResponse | null;
+// Everything for the first load: roster, team stats, games and the two
+// default players, in one GraphQL request.
+export function useDashboardData(player1Id: number, player2Id: number, season?: string) {
+  const { data, loading, error } = useQuery(DASHBOARD_QUERY, {
+    variables: { p1: player1Id, p2: player2Id, season },
+  });
+  return { data: data ?? null, loading, error: error?.message ?? null };
 }
 
-// Hook to fetch all initial data in one request
-export function useInitialData(player1Id: number, player2Id: number) {
-  const [data, setData] = useState<InitialData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchInitialData = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get(`${API_BASE}/initial`, {
-          params: { player1: player1Id, player2: player2Id },
-          timeout: 90000, // 90s timeout for cold start + data fetch
-        });
-        if (!cancelled) {
-          setData(response.data);
-          setError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load data');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    fetchInitialData();
-    return () => { cancelled = true; };
-  }, [player1Id, player2Id]);
-
-  return { data, loading, error };
+// Shots, Corsi and scorers for one game. Replaces the three game hooks.
+// While the next game loads, keep showing the previous one so the charts
+// don't go blank. A game already opened comes from the cache, with no request.
+export function useGameDetail(gameId: number | null) {
+  const { data, previousData, loading, error } = useQuery(GAME_DETAIL_QUERY, {
+    variables: { id: gameId ?? 0 },
+    skip: gameId === null,
+  });
+  return {
+    data: (data ?? previousData)?.game ?? null,
+    loading,
+    error: error?.message ?? null,
+  };
 }
 
-// Generic hook for API calls with loading/error states
-function useApiCall<T>(
-  fetchFn: () => Promise<T>,
-  deps: readonly unknown[] = []
-) {
-  const [data, setData] = useState<T | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const fetchFnRef = useRef(fetchFn);
-  fetchFnRef.current = fetchFn;
-
-  const refetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await fetchFnRef.current();
-      setData(result);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
-    } finally {
-      setLoading(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
-
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
-
-  return { data, loading, error, refetch };
-}
-
-// Hook for Oilers roster
-export function useOilersRoster() {
-  return useApiCall<Player[]>(
-    async () => {
-      const response = await axios.get(`${API_BASE}/players`);
-      return response.data;
-    },
-    []
-  );
-}
-
-// Hook for recent games
-export function useOilersGames(season?: string) {
-  return useApiCall<Game[]>(
-    async () => {
-      const params = season ? `?season=${season}` : '';
-      const response = await axios.get(`${API_BASE}/games${params}`);
-      return response.data;
-    },
-    [season]
-  );
-}
-
-// Hook for game shots
-export function useGameShots(gameId: number | null) {
-  return useApiCall<Shot[]>(
-    async () => {
-      if (!gameId) return [];
-      const response = await axios.get(`${API_BASE}/games/${gameId}/shots`);
-      return response.data;
-    },
-    [gameId]
-  );
-}
-
-// Hook for Corsi data
-export function useCorsiData(gameId: number | null) {
-  return useApiCall<CorsiData>(
-    async () => {
-      if (!gameId) return { homeCorsi: 0, awayCorsi: 0, corsiFor: 0, corsiAgainst: 0, corsiPercent: 50, flow: [] };
-      const response = await axios.get(`${API_BASE}/stats/corsi/${gameId}`);
-      return response.data;
-    },
-    [gameId]
-  );
-}
-
-// Hook for xG leaders
-export function useXGLeaders() {
-  return useApiCall<XGLeader[]>(
-    async () => {
-      const response = await axios.get(`${API_BASE}/stats/xg-leaders`);
-      return response.data;
-    },
-    []
-  );
-}
-
-// Hook for team stats
-export function useTeamStats() {
-  return useApiCall<TeamStats>(
-    async () => {
-      const response = await axios.get(`${API_BASE}/stats/team`);
-      return response.data;
-    },
-    []
-  );
-}
-
-// Hook for player stats
+// One player's stats. The two default players are already in the cache from
+// the Dashboard query, so they don't cause another request.
 export function usePlayerStats(playerId: number | null) {
-  return useApiCall<NHLPlayerResponse | null>(
-    async () => {
-      if (!playerId) return null;
-      const response = await axios.get(`${API_BASE}/players/${playerId}`);
-      return response.data;
-    },
-    [playerId]
-  );
+  const { data, previousData, loading, error } = useQuery(PLAYER_STATS_QUERY, {
+    variables: { id: playerId ?? 0 },
+    skip: playerId === null,
+  });
+  return {
+    data: (data ?? previousData)?.player ?? null,
+    loading,
+    error: error?.message ?? null,
+  };
 }
-
-// Hook for game scorers
-export interface GameScorer {
-  name: string;
-  goals: number;
-  teamId?: number;
-}
-
-export function useGameScorers(gameId: number | null) {
-  return useApiCall<GameScorer[]>(
-    async () => {
-      if (!gameId) return [];
-      const response = await axios.get(`${API_BASE}/games/${gameId}/scorers`);
-      return response.data;
-    },
-    [gameId]
-  );
-}
-
-export default {
-  useOilersRoster,
-  useOilersGames,
-  useGameShots,
-  useCorsiData,
-  useXGLeaders,
-  useTeamStats,
-  usePlayerStats,
-  useGameScorers
-};

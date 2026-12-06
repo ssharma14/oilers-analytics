@@ -8,13 +8,7 @@ import { TeamTrends } from '../visualizations/TeamTrends';
 import { StatCard } from '../ui/StatCard';
 import { GameSelector } from '../ui/GameSelector';
 import { PlayerSelector } from '../ui/PlayerSelector';
-import {
-  useInitialData,
-  useGameShots,
-  useCorsiData,
-  useGameScorers,
-  usePlayerStats
-} from '../../hooks/useNHLData';
+import { useDashboardData, useGameDetail, usePlayerStats } from '../../hooks/useNHLData';
 import { formatPercent } from '../../utils/statsCalculations';
 import type { NHLPlayerResponse } from '../../types/hockey';
 
@@ -76,10 +70,10 @@ export function Dashboard() {
   const [selectedPlayer1, setSelectedPlayer1] = useState<number | null>(MCDAVID_ID);
   const [selectedPlayer2, setSelectedPlayer2] = useState<number | null>(DRAISAITL_ID);
 
-  // Fetch all initial data in one request (roster, games, teamStats, default player stats)
-  const { data: initialData, loading: initialLoading, error: initialError } = useInitialData(MCDAVID_ID, DRAISAITL_ID);
+  // One GraphQL request for the first load: roster, team stats, games and
+  // the two default players.
+  const { data: initialData, loading: initialLoading, error: initialError } = useDashboardData(MCDAVID_ID, DRAISAITL_ID);
 
-  // Extract data from combined response
   const roster = initialData?.roster || null;
   const games = initialData?.games || null;
   const teamStats = initialData?.teamStats || null;
@@ -87,22 +81,16 @@ export function Dashboard() {
   // Until the user picks a game, show the most recent one
   const selectedGameId = pickedGameId ?? games?.[0]?.id ?? null;
 
-  // Fetch game-specific data (only after a game is selected)
-  const { data: shots } = useGameShots(selectedGameId);
-  const { data: corsiData } = useCorsiData(selectedGameId);
-  const { data: gameScorers } = useGameScorers(selectedGameId);
+  // Shots, Corsi and scorers for the selected game, in one request
+  const { data: gameDetail } = useGameDetail(selectedGameId);
+  const shots = gameDetail?.shots ?? null;
+  const corsiData = gameDetail?.corsi ?? null;
+  const gameScorers = gameDetail?.scorers ?? null;
 
-  // Fetch player stats - use initial data for default players, fetch fresh for changed selections
-  const { data: player1Raw } = usePlayerStats(
-    selectedPlayer1 !== MCDAVID_ID ? selectedPlayer1 : null
-  );
-  const { data: player2Raw } = usePlayerStats(
-    selectedPlayer2 !== DRAISAITL_ID ? selectedPlayer2 : null
-  );
-
-  // Use initial data for default players, or fetched data for changed selections
-  const player1StatsRaw = selectedPlayer1 === MCDAVID_ID ? initialData?.player1Stats : player1Raw;
-  const player2StatsRaw = selectedPlayer2 === DRAISAITL_ID ? initialData?.player2Stats : player2Raw;
+  // The default players come from the cache (loaded by the Dashboard query);
+  // any other selection fetches that player once.
+  const { data: player1StatsRaw } = usePlayerStats(selectedPlayer1);
+  const { data: player2StatsRaw } = usePlayerStats(selectedPlayer2);
 
   // Transform player data
   const player1Data = transformPlayerData(player1StatsRaw);
