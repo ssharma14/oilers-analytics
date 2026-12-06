@@ -78,7 +78,7 @@ type LocalizedText { default: String! }
     goalsAgainst: Int!
     teamName: LocalizedText!,
     teamAbbrev: LocalizedText!
-    pointsPctg: Float!
+    pointPctg: Float!
   }
 
   type Query {

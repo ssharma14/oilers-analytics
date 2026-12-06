@@ -101,6 +101,14 @@ const schedule = {
   ],
 };
 
+// The NHL calls them goalFor, goalAgainst and pointPctg.
+const standings = {
+  standings: [
+    { teamAbbrev: { default: 'WSH' }, teamName: { default: 'Washington Capitals' }, gamesPlayed: 30, wins: 15, losses: 12, otLosses: 3, points: 33, goalFor: 90, goalAgainst: 95, pointPctg: 0.55 },
+    { teamAbbrev: { default: 'EDM' }, teamName: { default: 'Edmonton Oilers' }, gamesPlayed: 31, wins: 20, losses: 7, otLosses: 4, points: 44, goalFor: 116, goalAgainst: 92, pointPctg: 0.709677 },
+  ],
+};
+
 function notFound() {
   return new AxiosError('Not Found', 'ERR_BAD_REQUEST', undefined, undefined, {
     status: 404, statusText: 'Not Found', data: {}, headers: {}, config: {} as never,
@@ -114,6 +122,7 @@ mockGet.mockImplementation(async (url: string) => {
     return { data: makePbp(Number(pbp[1])) };
   }
   if (url.includes('/club-schedule-season/EDM/')) return { data: schedule };
+  if (url.endsWith('/v1/standings/now')) return { data: standings };
   throw notFound();
 });
 
@@ -199,5 +208,19 @@ describe('games(season)', () => {
   it('rejects a bad season with BAD_USER_INPUT', async () => {
     const { errors } = await run(`{ games(season: "abc") { id } }`);
     expect(errors?.[0].extensions?.code).toBe('BAD_USER_INPUT');
+  });
+});
+
+describe('teamStats', () => {
+  it("returns the Oilers' standings, with the NHL field names mapped", async () => {
+    const { data, errors } = await run(`{ teamStats {
+      wins losses otLosses points goalsFor goalsAgainst pointPctg teamAbbrev { default }
+    } }`);
+    expect(errors).toBeUndefined();
+    expect(data?.teamStats).toEqual({
+      wins: 20, losses: 7, otLosses: 4, points: 44,
+      goalsFor: 116, goalsAgainst: 92, pointPctg: 0.709677,
+      teamAbbrev: { default: 'EDM' },
+    });
   });
 });
