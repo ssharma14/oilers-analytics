@@ -1,13 +1,10 @@
 import type { Shot, CorsiFlowPoint } from '../types/hockey';
 
-/**
- * Hockey Analytics Calculations
- *
- * Corsi: All shot attempts (shots on goal + missed shots + blocked shots)
- * Fenwick: Unblocked shot attempts (shots on goal + missed shots)
- * PDO: Shooting percentage + Save percentage (luck indicator, regresses to 100)
- * xG: Expected Goals - probability a shot becomes a goal based on location/type
- */
+// Hockey Analytics Calculations
+// Corsi: All shot attempts (shots on goal + missed shots + blocked shots)
+// Fenwick: Unblocked shot attempts (shots on goal + missed shots)
+// PDO: Shooting percentage + Save percentage (luck indicator, regresses to 100)
+// xG: Expected Goals - probability a shot becomes a goal based on location/type
 
 // Corsi types for calculation
 type CorsiEventType = 'shot-on-goal' | 'missed-shot' | 'blocked-shot' | 'goal';
@@ -17,45 +14,30 @@ const CORSI_EVENTS: CorsiEventType[] = ['shot-on-goal', 'missed-shot', 'blocked-
 type FenwickEventType = 'shot-on-goal' | 'missed-shot' | 'goal';
 const FENWICK_EVENTS: FenwickEventType[] = ['shot-on-goal', 'missed-shot', 'goal'];
 
-/**
- * Calculate Corsi For (CF) - all shot attempts by a team
- */
 export function calculateCorsiFor(shots: Shot[]): number {
   return shots.filter(shot => CORSI_EVENTS.includes(shot.type as CorsiEventType)).length;
 }
 
-/**
- * Calculate Corsi Percentage
- * CF% = CF / (CF + CA) * 100
- */
+// CF% = CF / (CF + CA) * 100
 export function calculateCorsiPercent(corsiFor: number, corsiAgainst: number): number {
   const total = corsiFor + corsiAgainst;
   if (total === 0) return 50;
   return (corsiFor / total) * 100;
 }
 
-/**
- * Calculate Fenwick For (FF) - unblocked shot attempts
- */
 export function calculateFenwickFor(shots: Shot[]): number {
   return shots.filter(shot => FENWICK_EVENTS.includes(shot.type as FenwickEventType)).length;
 }
 
-/**
- * Calculate Fenwick Percentage
- * FF% = FF / (FF + FA) * 100
- */
+// FF% = FF / (FF + FA) * 100
 export function calculateFenwickPercent(fenwickFor: number, fenwickAgainst: number): number {
   const total = fenwickFor + fenwickAgainst;
   if (total === 0) return 50;
   return (fenwickFor / total) * 100;
 }
 
-/**
- * Calculate PDO (luck indicator)
- * PDO = Shooting% + Save%
- * Average is 100 (or 1.000 in decimal)
- */
+// PDO = Shooting% + Save%
+// Average is 100 (or 1.000 in decimal)
 export function calculatePDO(
   goalsFor: number,
   shotsFor: number,
@@ -67,20 +49,15 @@ export function calculatePDO(
   return shootingPct + savePct;
 }
 
-/**
- * Calculate Goals For Percentage
- * GF% = GF / (GF + GA) * 100
- */
+// GF% = GF / (GF + GA) * 100
 export function calculateGoalsForPercent(goalsFor: number, goalsAgainst: number): number {
   const total = goalsFor + goalsAgainst;
   if (total === 0) return 50;
   return (goalsFor / total) * 100;
 }
 
-/**
- * Simple xG estimation based on shot distance and angle
- * This is a simplified model - real xG uses ML with many more features
- */
+// Simple xG estimation based on shot distance and angle
+// This is a simplified model - real xG uses ML with many more features
 export function estimateXG(x: number, y: number, shotType?: string): number {
   // Distance from center of goal (at x=89, y=0 in NHL coordinates)
   const goalX = 89;
@@ -112,16 +89,10 @@ export function estimateXG(x: number, y: number, shotType?: string): number {
   return Math.min(Math.max(xG, 0.01), 0.95);
 }
 
-/**
- * Format percentage for display
- */
 export function formatPercent(value: number, decimals: number = 1): string {
   return value.toFixed(decimals) + '%';
 }
 
-/**
- * Format stat value with appropriate precision
- */
 export function formatStat(value: number, type: 'percent' | 'decimal' | 'integer'): string {
   switch (type) {
     case 'percent':
@@ -135,9 +106,6 @@ export function formatStat(value: number, type: 'percent' | 'decimal' | 'integer
   }
 }
 
-/**
- * Generate Corsi flow data for visualization
- */
 export function generateCorsiFlow(
   homeShots: Shot[],
   awayShots: Shot[]
@@ -175,9 +143,6 @@ export function generateCorsiFlow(
     });
 }
 
-/**
- * Calculate rolling average for trend lines
- */
 export function rollingAverage(data: number[], window: number): number[] {
   const result: number[] = [];
 

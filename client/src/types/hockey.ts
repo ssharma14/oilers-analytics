@@ -1,4 +1,3 @@
-// Player types
 export interface Player {
   id: number;
   firstName: { default: string };
@@ -41,7 +40,6 @@ export interface SeasonStats {
   avgToi?: string;
 }
 
-// Game types
 export interface Game {
   id: number;
   gameDate: string;
@@ -62,7 +60,6 @@ export interface TeamInfo {
   logo?: string;
 }
 
-// Shot types
 export interface Shot {
   eventId: number;
   period: number;
@@ -76,9 +73,7 @@ export interface Shot {
   xG?: number;
 }
 
-// Corsi/Stats types. homeCorsi and awayCorsi are by venue; corsiFor,
-// corsiAgainst, corsiPercent and the flow's differential are from the
-// Oilers' side, home or away.
+// home/away are by venue; for/against/percent/differential are from EDM's side
 export interface CorsiData {
   homeCorsi: number;
   awayCorsi: number;
@@ -98,14 +93,12 @@ export interface CorsiFlowPoint {
   differential: number;
 }
 
-// Oilers goal scorers in one game
 export interface GameScorer {
   name: string;
   goals: number;
   teamId?: number;
 }
 
-// xG types
 export interface XGLeader {
   name: string;
   goals: number;
@@ -113,7 +106,6 @@ export interface XGLeader {
   difference: number;
 }
 
-// Team stats
 export interface TeamStats {
   teamName: { default: string };
   teamAbbrev: { default: string };
@@ -130,7 +122,6 @@ export interface TeamStats {
   regulationPlusOtWins: number;
 }
 
-// Player comparison radar
 export interface PlayerComparisonData {
   name: string;
   goals: number;
@@ -141,7 +132,6 @@ export interface PlayerComparisonData {
   toi: number;
 }
 
-// Type for NHL API player landing response
 export interface NHLPlayerResponse {
   firstName: { default: string };
   lastName: { default: string };

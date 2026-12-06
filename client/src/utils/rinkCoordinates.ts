@@ -31,7 +31,6 @@ export const RINK = {
   CORNER_RADIUS: 28
 };
 
-// Convert NHL API coordinates to SVG coordinates
 export function nhlToSvg(x: number, y: number): { x: number; y: number } {
   // NHL API: x ranges from -100 to 100, y ranges from -42.5 to 42.5
   // SVG: x ranges from 0 to SVG_WIDTH, y ranges from 0 to SVG_HEIGHT
@@ -56,7 +55,6 @@ export function normalizeToAttackingZone(
   return { x, y };
 }
 
-// Get shot color based on result
 export function getShotColor(type: string): string {
   switch (type) {
     case 'goal':
@@ -94,7 +92,6 @@ export function getHalfRinkPath(): string {
   `;
 }
 
-// Get goal crease path
 export function getGoalCreasePath(centerX: number, centerY: number): string {
   const radius = (RINK.CREASE_RADIUS / RINK.WIDTH) * RINK.SVG_WIDTH;
   return `

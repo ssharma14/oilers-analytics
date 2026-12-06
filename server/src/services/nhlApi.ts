@@ -1,9 +1,7 @@
 import axios from 'axios';
 import NodeCache from 'node-cache';
 
-// Different cache TTLs for different data types
-// maxKeys caps memory: game/player ids come from the URL, so without a limit
-// requests for many different ids would grow the cache without bound.
+// maxKeys so random ids in URLs can't grow the cache forever
 const cache = new NodeCache({ stdTTL: 300, maxKeys: 1000 }); // 5 minute default
 const CACHE_TTL = {
   roster: 3600,      // 1 hour - roster rarely changes
@@ -71,7 +69,6 @@ export interface RosterSpot {
   headshot: string;
 }
 
-// Get cached data or fetch fresh
 async function getCachedOrFetch<T>(key: string, fetchFn: () => Promise<T>, ttl?: number): Promise<T> {
   const cached = cache.get<T>(key);
   if (cached !== undefined) return cached;
@@ -84,12 +81,11 @@ async function getCachedOrFetch<T>(key: string, fetchFn: () => Promise<T>, ttl?:
       cache.set(key, data);
     }
   } catch {
-    // Cache full (maxKeys reached): serve the data without caching it.
+    // cache full, just skip caching
   }
   return data;
 }
 
-// Get Edmonton Oilers roster
 export async function getOilersRoster(): Promise<Player[]> {
   return getCachedOrFetch('oilers-roster', async () => {
     const response = await axios.get(`${NHL_API_BASE}/v1/roster/${OILERS_ABBREV}/current`);
@@ -102,7 +98,6 @@ export async function getOilersRoster(): Promise<Player[]> {
   }, CACHE_TTL.roster);
 }
 
-// Get player details
 export async function getPlayerStats(playerId: number) {
   return getCachedOrFetch(`player-${playerId}`, async () => {
     const response = await axios.get(`${NHL_API_BASE}/v1/player/${playerId}/landing`);
@@ -110,7 +105,6 @@ export async function getPlayerStats(playerId: number) {
   });
 }
 
-// Get recent Oilers games
 export async function getOilersSchedule(season: string = 'now'): Promise<GameInfo[]> {
   return getCachedOrFetch(`oilers-schedule-${season}`, async () => {
     const response = await axios.get(
@@ -120,7 +114,6 @@ export async function getOilersSchedule(season: string = 'now'): Promise<GameInf
   });
 }
 
-// Get play-by-play data for a game
 export async function getGamePlayByPlay(gameId: number): Promise<PlayByPlay> {
   return getCachedOrFetch(`game-pbp-${gameId}`, async () => {
     const response = await axios.get(`${NHL_API_BASE}/v1/gamecenter/${gameId}/play-by-play`);
@@ -128,7 +121,6 @@ export async function getGamePlayByPlay(gameId: number): Promise<PlayByPlay> {
   });
 }
 
-// Get game landing (box score, summary)
 export async function getGameLanding(gameId: number) {
   return getCachedOrFetch(`game-landing-${gameId}`, async () => {
     const response = await axios.get(`${NHL_API_BASE}/v1/gamecenter/${gameId}/landing`);
@@ -136,7 +128,6 @@ export async function getGameLanding(gameId: number) {
   });
 }
 
-// Get team stats
 export async function getTeamStats() {
   return getCachedOrFetch('team-stats', async () => {
     const response = await axios.get(`${NHL_API_BASE}/v1/standings/now`);
@@ -144,7 +135,6 @@ export async function getTeamStats() {
       (team: any) => team.teamAbbrev.default === OILERS_ABBREV
     );
 
-    // Map NHL API field names to frontend expected names
     return {
       ...oilersStats,
       goalsFor: oilersStats.goalFor,       // API uses singular
@@ -153,7 +143,6 @@ export async function getTeamStats() {
   }, CACHE_TTL.teamStats);
 }
 
-// Extract shots from play-by-play
 export function extractShots(pbp: PlayByPlay, teamAbbrev?: string) {
   const shotTypes = ['shot-on-goal', 'missed-shot', 'blocked-shot', 'goal'];
 

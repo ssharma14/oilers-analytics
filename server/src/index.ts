@@ -14,7 +14,6 @@ import { resolvers } from './graphql/resolvers';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// CORS configuration - restrict to allowed origins in production
 const corsOptions = {
   origin: process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',')
@@ -23,18 +22,15 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
-// Routes
 app.use('/api/players', playersRouter);
 app.use('/api/games', gamesRouter);
 app.use('/api/stats', statsRouter);
 
-// Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Combined initial data endpoint - fetches all data needed on page load in one request
-// This significantly reduces cold-start impact by batching all initial API calls
+// everything the page needs on first load, so a cold start is one request
 app.get('/api/initial', async (req, res) => {
   try {
     const season = parseSeason(req.query.season);
@@ -45,7 +41,6 @@ app.get('/api/initial', async (req, res) => {
       return;
     }
 
-    // Fetch all initial data in parallel
     const [roster, teamStats, completedGames, player1Stats, player2Stats] = await Promise.all([
       getOilersRoster(),
       getTeamStats(),
@@ -67,7 +62,6 @@ app.get('/api/initial', async (req, res) => {
   }
 });
 
-// Mount GraphQL on `/api/graphql` and share the same CORS settings.
 const startServer = async () => {
   const apolloServer = new ApolloServer({
     typeDefs,
@@ -87,5 +81,4 @@ startServer().catch((error) => {
   console.error('Failed to start server:', error);
   process.exit(1);
 });
-
 

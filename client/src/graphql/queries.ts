@@ -9,8 +9,7 @@ import type {
   TeamStats,
 } from '../types/hockey';
 
-// The player fields the comparison radar uses. playerId is required:
-// the cache identifies PlayerStats by it.
+// playerId is the cache key for PlayerStats
 export const PLAYER_STATS_FIELDS = gql`
   fragment PlayerStatsFields on PlayerStats {
     playerId
@@ -29,7 +28,6 @@ export const PLAYER_STATS_FIELDS = gql`
 
 export type PlayerStatsData = NHLPlayerResponse & { playerId: number };
 
-// Everything for the first load, in one request.
 export interface DashboardData {
   roster: Player[];
   teamStats: TeamStats | null;
@@ -78,7 +76,6 @@ export const DASHBOARD_QUERY: TypedDocumentNode<DashboardData, DashboardVars> = 
   ${PLAYER_STATS_FIELDS}
 `;
 
-// Shots, Corsi and scorers for one game, in one request.
 export interface GameDetailData {
   game: {
     id: number;

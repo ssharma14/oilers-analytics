@@ -4,7 +4,7 @@ import { requireNumericParam } from '../validation';
 
 const router = Router();
 
-// GET /api/players - Get Oilers roster
+// GET /api/players
 router.get('/', async (req, res) => {
   try {
     const roster = await getOilersRoster();
@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/players/:id - Get specific player stats
+// GET /api/players/:id
 router.get('/:id', requireNumericParam('id'), async (req, res) => {
   try {
     const playerId = Number(req.params.id);

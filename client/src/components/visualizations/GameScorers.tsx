@@ -19,7 +19,6 @@ interface GameScorersProps {
 }
 
 export function GameScorers({ scorers, title = 'Game Goal Scorers' }: GameScorersProps) {
-  // Show message if no scorers
   if (scorers.length === 0) {
     return (
       <div className="chart-container">

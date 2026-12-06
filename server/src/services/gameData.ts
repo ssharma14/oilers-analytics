@@ -2,7 +2,6 @@ import { extractShots, getGamePlayByPlay, getOilersSchedule, type GameInfo } fro
 
 const OILERS_ABBREV = 'EDM';
 
-// The last 20 completed games, most recent first.
 export async function getRecentGames(season: string): Promise<GameInfo[]> {
   const games = await getOilersSchedule(season);
   return games
@@ -15,7 +14,6 @@ export async function getGameShots(gameId: number) {
   const pbp = await getGamePlayByPlay(gameId);
   const shots = extractShots(pbp);
 
-  // Get roster info for player names
   const rosterMap = new Map(
     pbp.rosterSpots.map(player => [
       player.playerId,
@@ -31,14 +29,10 @@ export async function getGameShots(gameId: number) {
   return shotsWithNames;
 }
 
-// Corsi for a game, from the Oilers' side: corsiFor, corsiAgainst,
-// corsiPercent and the flow's differential count the Oilers' attempts as
-// "for", whether they played at home or away. homeCorsi and awayCorsi stay
-// by venue. (For a game without the Oilers, the home team is "for".)
+// for/against/percent/differential are from EDM's side, home or away
 export async function getGameCorsi(gameId: number) {
   const pbp = await getGamePlayByPlay(gameId);
 
-  // Corsi events: shots on goal, missed shots, blocked shots, goals.
   const corsiEvents = ['shot-on-goal', 'missed-shot', 'blocked-shot', 'goal'];
   const homeTeamId = pbp.homeTeam.id;
   const oilersAway = pbp.awayTeam.abbrev === OILERS_ABBREV;
@@ -79,11 +73,9 @@ export async function getGameCorsi(gameId: number) {
   };
 }
 
-// Get Oilers goal scorers for a game.
 export async function getGameScorers(gameId: number) {
   const pbp = await getGamePlayByPlay(gameId);
 
-  // Build roster map for player names
   const rosterMap = new Map(
     pbp.rosterSpots.map(player => [
       player.playerId,
@@ -94,7 +86,6 @@ export async function getGameScorers(gameId: number) {
     ])
   );
 
-  // Extract goals from play-by-play
   const goals = pbp.plays
     .filter(play => play.typeDescKey === 'goal')
     .map(play => {
@@ -109,13 +100,10 @@ export async function getGameScorers(gameId: number) {
       };
     });
 
-  // Oilers team ID
   const OILERS_TEAM_ID = 22;
 
-  // Filter to only Oilers goals
   const oilersGoals = goals.filter(goal => goal.teamId === OILERS_TEAM_ID);
 
-  // Count goals per player
   const scorerCounts = oilersGoals.reduce((acc, goal) => {
     const key = goal.name;
     if (!acc[key]) {
@@ -125,7 +113,6 @@ export async function getGameScorers(gameId: number) {
     return acc;
   }, {} as Record<string, { name: string; goals: number; teamId?: number }>);
 
-  // Convert to array and sort by goals descending
   return Object.values(scorerCounts)
     .sort((a, b) => b.goals - a.goals);
 }

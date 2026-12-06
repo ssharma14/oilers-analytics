@@ -21,7 +21,6 @@ export function PlayerSelector({
     );
   }
 
-  // Group players by position
   const forwards = players.filter(p => ['C', 'L', 'R'].includes(p.positionCode));
   const defensemen = players.filter(p => p.positionCode === 'D');
   const goalies = players.filter(p => p.positionCode === 'G');

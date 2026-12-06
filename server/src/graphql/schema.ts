@@ -28,8 +28,7 @@ type LocalizedText { default: String! }
     scorers: [GameScorer!]!
   }
 
-  # homeCorsi and awayCorsi are by venue. corsiFor, corsiAgainst,
-  # corsiPercent and CorsiFlow.differential are from the Oilers' side.
+  # for/against/percent/differential are from EDM's side
   type Corsi {
     homeCorsi: Int!
     awayCorsi: Int!

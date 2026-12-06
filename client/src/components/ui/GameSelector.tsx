@@ -8,8 +8,7 @@ interface GameSelectorProps {
 }
 
 function formatGameLabel(game: Game): string {
-  // gameDate is the local game day ("2026-12-03"), which JS parses as midnight
-  // UTC. Format it in UTC too, or it shows a day early in North America.
+  // gameDate is parsed as UTC midnight, so format in UTC or it shows a day early
   const date = new Date(game.gameDate).toLocaleDateString('en-US', {
     timeZone: 'UTC',
     month: 'short',

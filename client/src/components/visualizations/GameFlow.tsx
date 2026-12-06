@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as d3 from 'd3';
-// d3 7.9.2 is marked side-effect free, so the build can drop the code that
-// adds .transition() to selections. Import it directly to keep it.
+// d3 7.9.2 has sideEffects: false, so the build drops .transition() without this
 import 'd3-transition';
 import type { CorsiFlowPoint } from '../../types/hockey';
 
@@ -34,12 +33,10 @@ export function GameFlow({
 
     const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
 
-    // X scale (time/index)
     const xScale = d3.scaleLinear()
       .domain([0, data.length - 1])
       .range([0, width]);
 
-    // Y scale (differential)
     const maxDiff = Math.max(
       Math.abs(d3.min(data, d => d.differential) || 0),
       Math.abs(d3.max(data, d => d.differential) || 0)
@@ -49,10 +46,9 @@ export function GameFlow({
       .domain([-maxDiff, maxDiff])
       .range([height, 0]);
 
-    // Define gradient for area fill
     const defs = svg.append('defs');
 
-    // Gradient for positive (team ahead)
+    // team ahead
     const gradientPositive = defs.append('linearGradient')
       .attr('id', 'area-gradient-positive')
       .attr('x1', '0%').attr('y1', '0%')
@@ -66,7 +62,7 @@ export function GameFlow({
       .attr('stop-color', '#FF4C00')
       .attr('stop-opacity', 0);
 
-    // Gradient for negative (opponent ahead)
+    // opponent ahead
     const gradientNegative = defs.append('linearGradient')
       .attr('id', 'area-gradient-negative')
       .attr('x1', '0%').attr('y1', '100%')
@@ -80,7 +76,6 @@ export function GameFlow({
       .attr('stop-color', '#3b82f6')
       .attr('stop-opacity', 0);
 
-    // Draw zero line
     g.append('line')
       .attr('x1', 0)
       .attr('x2', width)
@@ -90,7 +85,6 @@ export function GameFlow({
       .attr('stroke-width', 2)
       .attr('stroke-dasharray', '5,5');
 
-    // Create area generators
     const areaAbove = d3.area<CorsiFlowPoint>()
       .x((_, i) => xScale(i))
       .y0(yScale(0))
@@ -103,7 +97,6 @@ export function GameFlow({
       .y1(d => d.differential < 0 ? yScale(d.differential) : yScale(0))
       .curve(d3.curveMonotoneX);
 
-    // Draw areas with animation
     g.append('path')
       .datum(data)
       .attr('fill', 'url(#area-gradient-positive)')
@@ -122,7 +115,6 @@ export function GameFlow({
       .duration(1000)
       .attr('opacity', 1);
 
-    // Draw line
     const line = d3.line<CorsiFlowPoint>()
       .x((_, i) => xScale(i))
       .y(d => yScale(d.differential))
@@ -135,7 +127,6 @@ export function GameFlow({
       .attr('stroke-width', 2)
       .attr('d', line);
 
-    // Animate line drawing
     const totalLength = path.node()?.getTotalLength() || 0;
     path
       .attr('stroke-dasharray', `${totalLength} ${totalLength}`)
@@ -175,7 +166,6 @@ export function GameFlow({
       }
     });
 
-    // X axis
     g.append('g')
       .attr('transform', `translate(0, ${height})`)
       .call(d3.axisBottom(xScale).ticks(5).tickFormat(() => ''))
@@ -190,7 +180,6 @@ export function GameFlow({
       .attr('font-size', '12px')
       .text('Game Progress →');
 
-    // Y axis
     g.append('g')
       .call(d3.axisLeft(yScale).ticks(5))
       .selectAll('line, path')
@@ -199,7 +188,6 @@ export function GameFlow({
     g.selectAll('.tick text')
       .attr('fill', '#9ca3af');
 
-    // Y axis label
     g.append('text')
       .attr('transform', 'rotate(-90)')
       .attr('x', -height / 2)
@@ -209,7 +197,6 @@ export function GameFlow({
       .attr('font-size', '12px')
       .text('Corsi Differential');
 
-    // Team labels
     g.append('text')
       .attr('x', width - 10)
       .attr('y', 20)
@@ -228,7 +215,6 @@ export function GameFlow({
       .attr('font-size', '14px')
       .text(`↓ ${opponent}`);
 
-    // Final differential label
     const finalDiff = data[data.length - 1]?.differential || 0;
     g.append('text')
       .attr('x', width + 10)

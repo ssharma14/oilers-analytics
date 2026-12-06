@@ -4,10 +4,7 @@ import { AxiosError } from 'axios';
 import { typeDefs } from '../src/graphql/schema';
 import { resolvers } from '../src/graphql/resolvers';
 
-// ---------------------------------------------------------------------------
-// Mock axios, not nhlApi: getCachedOrFetch and the calculations run for real.
-// vi.mock is hoisted above the imports, so the mock fn must come from vi.hoisted.
-// ---------------------------------------------------------------------------
+// mock axios (not nhlApi) so the real cache code runs
 const { mockGet } = vi.hoisted(() => ({ mockGet: vi.fn() }));
 
 vi.mock('axios', async (importOriginal) => {
@@ -18,11 +15,7 @@ vi.mock('axios', async (importOriginal) => {
   };
 });
 
-// ---------------------------------------------------------------------------
-// Based on the latest EDM vs WSH game: Dec 3, 2026, WSH 2 @ EDM 4
-// (id 2026020456). The six goals are the real ones; the play-by-play is cut
-// down to a few events so the expected numbers can be counted by hand.
-// ---------------------------------------------------------------------------
+// trimmed down WSH @ EDM, Dec 3 2026 (real goals)
 const EDM = 22;
 const WSH = 15;
 const GAME_ID = 2026020456;
@@ -81,21 +74,18 @@ function makePbp(id: number) {
       play(2, 1, '03:12', 'shot-on-goal', { eventOwnerTeamId: WSH, shootingPlayerId: TUCH, xCoord: 70, yCoord: 8 }),
       play(3, 1, '07:45', 'missed-shot', { eventOwnerTeamId: EDM, shootingPlayerId: MCDAVID, xCoord: -75, yCoord: -10 }),
       play(4, 1, '12:20', 'blocked-shot', { eventOwnerTeamId: EDM, shootingPlayerId: DRAISAITL }), // no coords: Corsi yes, shot map no
-      // The six real goals.
       play(5, 2, '01:30', 'goal', { eventOwnerTeamId: EDM, scoringPlayerId: PODKOLZIN, xCoord: -80, yCoord: 2 }),
       play(6, 2, '16:09', 'goal', { eventOwnerTeamId: WSH, scoringPlayerId: TUCH, xCoord: 82, yCoord: -18 }, { situationCode: '1541' }),
       play(7, 3, '04:59', 'goal', { eventOwnerTeamId: EDM, scoringPlayerId: DRAISAITL, xCoord: 76, yCoord: -4 }),
       play(8, 3, '08:39', 'goal', { eventOwnerTeamId: EDM, scoringPlayerId: MCDAVID, xCoord: 84, yCoord: -3 }),
       play(9, 3, '15:34', 'goal', { eventOwnerTeamId: WSH, scoringPlayerId: HUTSON, xCoord: -50, yCoord: 16 }),
       play(10, 3, '18:36', 'goal', { eventOwnerTeamId: EDM, scoringPlayerId: PODKOLZIN, xCoord: -64, yCoord: -14 }, { situationCode: '0651' }), // empty net
-      // Not in the real game (it ended in regulation): added to check that
-      // shootout attempts stay on the shot map but out of Corsi.
+      // fake shootout attempt
       play(11, 5, '00:00', 'shot-on-goal', { eventOwnerTeamId: EDM, shootingPlayerId: MCDAVID, xCoord: 70, yCoord: 0 }, { periodType: 'SO' }),
     ],
   };
 }
 
-// The real schedule around that game.
 const schedule = {
   games: [
     { id: 2026020427, gameDate: '2026-11-28', gameState: 'OFF', homeTeam: { abbrev: 'SEA' }, awayTeam: { abbrev: 'EDM' } },
@@ -105,7 +95,6 @@ const schedule = {
   ],
 };
 
-// The NHL calls them goalFor, goalAgainst and pointPctg.
 const standings = {
   standings: [
     { teamAbbrev: { default: 'WSH' }, teamName: { default: 'Washington Capitals' }, gamesPlayed: 30, wins: 15, losses: 12, otLosses: 3, points: 33, goalFor: 90, goalAgainst: 95, pointPctg: 0.55 },
@@ -119,7 +108,6 @@ function notFound() {
   });
 }
 
-// Fake NHL API: answer by URL, 404 for anything else.
 mockGet.mockImplementation(async (url: string) => {
   const pbp = url.match(/\/gamecenter\/(\d+)\/play-by-play$/);
   if (pbp && [GAME_ID, CACHE_GAME_ID, AWAY_GAME_ID].includes(Number(pbp[1]))) {
@@ -130,7 +118,6 @@ mockGet.mockImplementation(async (url: string) => {
   throw notFound();
 });
 
-// ---------------------------------------------------------------------------
 const server = new ApolloServer({ typeDefs, resolvers });
 
 async function run(query: string, variables?: Record<string, unknown>) {
@@ -149,8 +136,7 @@ const GAME_QUERY = `
     }
   }`;
 
-// Braces matter: `() => mockGet.mockClear()` would return the mock, and
-// Vitest would call it as a cleanup function after each test.
+// needs braces, otherwise vitest treats the returned mock as a cleanup fn
 beforeEach(() => {
   mockGet.mockClear();
 });
@@ -161,12 +147,10 @@ describe('game(id)', () => {
     expect(errors).toBeUndefined();
     const game = data?.game as any;
 
-    // Shots: every shot type with coordinates, shootout included; no faceoff,
-    // no blocked shot without coordinates.
     expect(game.shots.map((s: any) => s.eventId)).toEqual([2, 3, 5, 6, 7, 8, 9, 10, 11]);
     expect(game.shots.find((s: any) => s.eventId === 5).shooterName).toBe('Vasily Podkolzin');
 
-    // Corsi: EDM 3,4,5,7,8,10 / WSH 2,6,9; shootout and faceoff left out.
+    // EDM 3,4,5,7,8,10 / WSH 2,6,9
     expect(game.corsi.homeCorsi).toBe(6);
     expect(game.corsi.awayCorsi).toBe(3);
     expect(game.corsi.corsiFor).toBe(6);
@@ -175,7 +159,6 @@ describe('game(id)', () => {
     expect(game.corsi.flow).toHaveLength(9);
     expect(game.corsi.flow.at(-1).differential).toBe(3);
 
-    // Scorers: Oilers goals only, most goals first (ties keep goal order).
     expect(game.scorers).toEqual([
       { name: 'Vasily Podkolzin', goals: 2 },
       { name: 'Leon Draisaitl', goals: 1 },
@@ -188,10 +171,8 @@ describe('game(id)', () => {
     expect(errors).toBeUndefined();
     const corsi = (data?.game as any).corsi;
 
-    // By venue, the numbers swap...
     expect(corsi.homeCorsi).toBe(3);
     expect(corsi.awayCorsi).toBe(6);
-    // ...but from the Oilers' side they're the same as the home game.
     expect(corsi.corsiFor).toBe(6);
     expect(corsi.corsiAgainst).toBe(3);
     expect(corsi.corsiPercent).toBeCloseTo(66.67, 1);

@@ -12,11 +12,9 @@ import { useDashboardData, useGameDetail, usePlayerStats } from '../../hooks/use
 import { formatPercent } from '../../utils/statsCalculations';
 import type { NHLPlayerResponse } from '../../types/hockey';
 
-// Default player IDs (McDavid and Draisaitl)
 const MCDAVID_ID = 8478402;
 const DRAISAITL_ID = 8477934;
 
-// Loading screen component
 function LoadingScreen({ message }: { message: string }) {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center">
@@ -43,7 +41,6 @@ function LoadingScreen({ message }: { message: string }) {
   );
 }
 
-// Helper to transform NHL API player data to PlayerComparisonData format
 function transformPlayerData(playerData: NHLPlayerResponse | null | undefined): { name: string; goals: number; assists: number; points: number; shots: number; plusMinus: number; toi: number } | null {
   if (!playerData?.featuredStats?.regularSeason?.subSeason) return null;
 
@@ -70,8 +67,6 @@ export function Dashboard() {
   const [selectedPlayer1, setSelectedPlayer1] = useState<number | null>(MCDAVID_ID);
   const [selectedPlayer2, setSelectedPlayer2] = useState<number | null>(DRAISAITL_ID);
 
-  // One GraphQL request for the first load: roster, team stats, games and
-  // the two default players.
   const { data: initialData, loading: initialLoading, error: initialError } = useDashboardData(MCDAVID_ID, DRAISAITL_ID);
 
   const roster = initialData?.roster || null;
@@ -81,33 +76,26 @@ export function Dashboard() {
   // Until the user picks a game, show the most recent one
   const selectedGameId = pickedGameId ?? games?.[0]?.id ?? null;
 
-  // The opponent, for the game flow chart (Corsi comes from the Oilers' side)
   const selectedGame = games?.find(game => game.id === selectedGameId);
   const opponent = selectedGame
     ? (selectedGame.homeTeam.abbrev === 'EDM' ? selectedGame.awayTeam.abbrev : selectedGame.homeTeam.abbrev)
     : 'OPP';
 
-  // Shots, Corsi and scorers for the selected game, in one request
   const { data: gameDetail } = useGameDetail(selectedGameId);
   const shots = gameDetail?.shots ?? null;
   const corsiData = gameDetail?.corsi ?? null;
   const gameScorers = gameDetail?.scorers ?? null;
 
-  // The default players come from the cache (loaded by the Dashboard query);
-  // any other selection fetches that player once.
   const { data: player1StatsRaw } = usePlayerStats(selectedPlayer1);
   const { data: player2StatsRaw } = usePlayerStats(selectedPlayer2);
 
-  // Transform player data
   const player1Data = transformPlayerData(player1StatsRaw);
   const player2Data = transformPlayerData(player2StatsRaw);
 
-  // Show loading screen while initial data loads
   if (initialLoading) {
     return <LoadingScreen message="Connecting to server and loading data..." />;
   }
 
-  // Show error screen
   if (initialError) {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center">
@@ -125,7 +113,6 @@ export function Dashboard() {
     );
   }
 
-  // Fallback data while loading
   const defaultPlayer1 = { name: 'Loading...', goals: 0, assists: 0, points: 0, shots: 0, plusMinus: 0, toi: 0 };
   const defaultPlayer2 = { name: 'Loading...', goals: 0, assists: 0, points: 0, shots: 0, plusMinus: 0, toi: 0 };
 

@@ -5,7 +5,7 @@ import { requireNumericParam } from '../validation';
 
 const router = Router();
 
-// GET /api/stats/team - Get team standings/stats
+// GET /api/stats/team
 router.get('/team', async (req, res) => {
   try {
     const stats = await getTeamStats();
@@ -16,7 +16,7 @@ router.get('/team', async (req, res) => {
   }
 });
 
-// GET /api/stats/corsi/:gameId - Corsi (all shot attempts) for a game
+// GET /api/stats/corsi/:gameId
 router.get('/corsi/:gameId', requireNumericParam('gameId'), async (req, res) => {
   try {
     const gameId = Number(req.params.gameId);
@@ -27,7 +27,7 @@ router.get('/corsi/:gameId', requireNumericParam('gameId'), async (req, res) => 
   }
 });
 
-// GET /api/stats/xg-leaders - Get top scorers with xG comparison
+// GET /api/stats/xg-leaders
 router.get('/xg-leaders', async (req, res) => {
   try {
     // This would ideally pull from MoneyPuck CSV data

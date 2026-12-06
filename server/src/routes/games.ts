@@ -5,7 +5,7 @@ import { parseSeason, requireNumericParam } from '../validation';
 
 const router = Router();
 
-// GET /api/games - Get Oilers schedule
+// GET /api/games
 router.get('/', async (req, res) => {
   try {
     const season = parseSeason(req.query.season);
@@ -20,7 +20,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/games/:id - Get specific game details
+// GET /api/games/:id
 router.get('/:id', requireNumericParam('id'), async (req, res) => {
   try {
     const gameId = Number(req.params.id);
@@ -32,7 +32,7 @@ router.get('/:id', requireNumericParam('id'), async (req, res) => {
   }
 });
 
-// GET /api/games/:id/shots - Get shots for a game
+// GET /api/games/:id/shots
 router.get('/:id/shots', requireNumericParam('id'), async (req, res) => {
   try {
     const gameId = Number(req.params.id);
@@ -43,7 +43,7 @@ router.get('/:id/shots', requireNumericParam('id'), async (req, res) => {
   }
 });
 
-// GET /api/games/:id/play-by-play - Get full play-by-play
+// GET /api/games/:id/play-by-play
 router.get('/:id/play-by-play', requireNumericParam('id'), async (req, res) => {
   try {
     const gameId = Number(req.params.id);
@@ -55,7 +55,7 @@ router.get('/:id/play-by-play', requireNumericParam('id'), async (req, res) => {
   }
 });
 
-// GET /api/games/:id/scorers - Get goal scorers for a game
+// GET /api/games/:id/scorers
 router.get('/:id/scorers', requireNumericParam('id'), async (req, res) => {
   try {
     const gameId = Number(req.params.id);

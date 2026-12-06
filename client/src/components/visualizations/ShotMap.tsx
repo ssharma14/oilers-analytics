@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import * as d3 from 'd3';
-// d3 7.9.2 is marked side-effect free, so the build can drop the code that
-// adds .transition() to selections. Import it directly to keep it.
+// d3 7.9.2 has sideEffects: false, so the build drops .transition() without this
 import 'd3-transition';
 import type { Shot } from '../../types/hockey';
 import { nhlToSvg, getShotColor, getShotRadius, RINK } from '../../utils/rinkCoordinates';
@@ -26,19 +25,16 @@ export function ShotMap({ shots, title = 'Shot Map', showHalfRink = true }: Shot
     const height = RINK.SVG_HEIGHT;
     const margin = { top: 20, right: 20, bottom: 20, left: 20 };
 
-    // Set viewBox for responsiveness
     svg.attr('viewBox', `0 0 ${width + margin.left + margin.right} ${height + margin.top + margin.bottom}`);
 
     const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
 
-    // Draw rink background
     g.append('rect')
       .attr('width', width)
       .attr('height', height)
       .attr('fill', '#1a1a2e')
       .attr('rx', 20);
 
-    // Draw rink markings
     drawRinkMarkings(g, width, height, showHalfRink);
 
     // Normalize shots to offensive zone if showing half rink
@@ -57,7 +53,6 @@ export function ShotMap({ shots, title = 'Shot Map', showHalfRink = true }: Shot
       ? normalizedShots.filter(s => s.x >= 0)
       : normalizedShots;
 
-    // Create tooltip
     const tooltip = d3.select('body')
       .append('div')
       .attr('class', 'shot-tooltip')
@@ -72,7 +67,6 @@ export function ShotMap({ shots, title = 'Shot Map', showHalfRink = true }: Shot
       .style('pointer-events', 'none')
       .style('z-index', '1000');
 
-    // Draw shots
     g.selectAll('.shot')
       .data(visibleShots)
       .enter()
@@ -138,7 +132,6 @@ export function ShotMap({ shots, title = 'Shot Map', showHalfRink = true }: Shot
       .delay((_, i) => i * 20)
       .attr('r', d => getShotRadius(d.type));
 
-    // Cleanup tooltip on unmount
     return () => {
       tooltip.remove();
     };

@@ -12,10 +12,8 @@ const API_BASE = import.meta.env.DEV
   ? '/api'
   : 'https://oilers-analytics-api.onrender.com/api';
 
-// Server connection status
 export type ServerStatus = 'connecting' | 'connected' | 'error';
 
-// Hook to wake up the server and track connection status
 export function useServerWarmup() {
   const [status, setStatus] = useState<ServerStatus>('connecting');
   const [retryCount, setRetryCount] = useState(0);
@@ -32,7 +30,6 @@ export function useServerWarmup() {
         if (!cancelled) {
           if (retryCount < maxRetries) {
             setRetryCount(prev => prev + 1);
-            // Retry after a short delay
             setTimeout(pingServer, 2000);
           } else {
             setStatus('error');
@@ -48,8 +45,6 @@ export function useServerWarmup() {
   return { status, retryCount };
 }
 
-// Everything for the first load: roster, team stats, games and the two
-// default players, in one GraphQL request.
 export function useDashboardData(player1Id: number, player2Id: number, season?: string) {
   const { data, loading, error } = useQuery(DASHBOARD_QUERY, {
     variables: { p1: player1Id, p2: player2Id, season },
@@ -57,9 +52,7 @@ export function useDashboardData(player1Id: number, player2Id: number, season?: 
   return { data: data ?? null, loading, error: error?.message ?? null };
 }
 
-// Shots, Corsi and scorers for one game. Replaces the three game hooks.
-// While the next game loads, keep showing the previous one so the charts
-// don't go blank. A game already opened comes from the cache, with no request.
+// keep the previous game on screen while the next one loads
 export function useGameDetail(gameId: number | null) {
   const { data, previousData, loading, error } = useQuery(GAME_DETAIL_QUERY, {
     variables: { id: gameId ?? 0 },
@@ -72,8 +65,6 @@ export function useGameDetail(gameId: number | null) {
   };
 }
 
-// One player's stats. The two default players are already in the cache from
-// the Dashboard query, so they don't cause another request.
 export function usePlayerStats(playerId: number | null) {
   const { data, previousData, loading, error } = useQuery(PLAYER_STATS_QUERY, {
     variables: { id: playerId ?? 0 },

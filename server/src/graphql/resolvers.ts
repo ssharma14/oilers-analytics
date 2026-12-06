@@ -4,7 +4,7 @@ import { getRecentGames, getGameShots, getGameCorsi, getGameScorers } from '../s
 import { parseSeason } from '../validation';
 import axios from 'axios';
 
-// An id the NHL doesn't know comes back as a 404: answer null, not an error.
+// NHL 404 -> null
 async function nullIfNotFound<T>(load: () => Promise<T>): Promise<T | null> {
   try {
     return await load();
@@ -25,7 +25,6 @@ export const resolvers = {
       }
       return getRecentGames(season);
     },
-    // player(id) and game(id). Check id > 0, and return null on an NHL 404.
     player: (_parent: unknown, args: { id: number }) => {
       if (args.id <= 0) {
         throw new GraphQLError('Invalid player id', { extensions: { code: 'BAD_USER_INPUT' } });
