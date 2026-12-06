@@ -1,124 +1,72 @@
-# Edmonton Oilers Analytics Dashboard
+# Oilers Analytics
 
-A real-time hockey analytics dashboard for the Edmonton Oilers, featuring shot maps, player comparisons, game flow visualizations, and team statistics.
+A dashboard for Edmonton Oilers games, built on the public NHL API. Pick a recent game and see where the shots came from, how possession swung, and how players compare.
 
-**Live Demo:** [sshrishti.com/oilers-analytic](https://sshrishti.com/oilers-analytic/)
+Live: [sshrishti.com/oilers-analytic](https://sshrishti.com/oilers-analytic/)
 
-![Dashboard Preview](https://img.shields.io/badge/NHL-Oilers-FF4C00?style=for-the-badge&logo=nhl&logoColor=white)
+## What's on the dashboard
 
-## Features
+- Shot map: every shot in the game plotted on a rink (D3)
+- Game flow: Corsi differential over the game, always from the Oilers' side, home or away
+- Player comparison: radar chart of goals, assists, points, shots, +/- and TOI for two players
+- Team stats: standings, goals for and against, record
+- Scorers for the selected game
 
-- **Shot Map** - Interactive visualization of all shots during a game with coordinates on an NHL rink
-- **Game Flow** - Corsi differential chart showing momentum throughout the game
-- **Player Comparison** - Radar chart comparing two players' stats (goals, assists, points, shots, +/-, TOI)
-- **Team Stats** - Current standings, goals for/against, and win-loss record
-- **Game Scorers** - Goal scorers breakdown for each game
-- **Game Selector** - Browse and analyze recent Oilers games
+## How it's built
 
-## Tech Stack
+| Part | Folder | Stack |
+| --- | --- | --- |
+| Front end | `client/` | React 19, TypeScript, Vite, Apollo Client, D3, Chart.js, Tailwind |
+| API | `server/` | Node, Express 5, TypeScript, Apollo Server, node-cache |
 
-### Frontend
-- React 19 + TypeScript
-- Vite
-- D3.js (shot map visualization)
-- Chart.js (charts and graphs)
-- Tailwind CSS
+The server pulls data from `api-web.nhle.com`, caches it with node-cache, and serves it two ways: a GraphQL endpoint at `/api/graphql` (what the client uses) and the older REST routes. Both read from the same service code in `server/src/services/gameData.ts`, so they return the same numbers.
 
-### Backend
-- Node.js + Express 5
-- TypeScript
-- node-cache (API response caching)
+Corsi counts every shot attempt (on goal, missed and blocked) by the team that took it. Shootouts aren't counted.
 
-### Data Source
-- [NHL API](https://api-web.nhle.com) - Official NHL statistics and play-by-play data
+## Running it locally
 
-## Project Structure
+You need Node.js 20+ and pnpm.
 
-```
-oilers-analytic/
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── layout/     # Dashboard, Header
-│   │   │   ├── ui/         # StatCard, Selectors
-│   │   │   └── visualizations/  # ShotMap, GameFlow, PlayerRadar
-│   │   ├── hooks/          # API data fetching hooks
-│   │   ├── types/          # TypeScript interfaces
-│   │   └── utils/          # Helper functions
-│   └── vite.config.ts
-│
-└── server/                 # Express backend
-    ├── src/
-    │   ├── routes/         # API endpoints
-    │   └── services/       # NHL API wrapper with caching
-    └── package.json
-```
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm or pnpm
-
-### Installation
-
-1. Clone the repository
 ```bash
 git clone https://github.com/ssharma14/oilers-analytics.git
 cd oilers-analytics
+
+cd server
+pnpm install
+pnpm dev          # http://localhost:3001
+
+# in another terminal
+cd client
+pnpm install
+pnpm dev
 ```
 
-2. Install dependencies
-```bash
-# Install server dependencies
-cd server && npm install
+Then open http://localhost:5173/oilers-analytic/.
 
-# Install client dependencies
-cd ../client && npm install
-```
+Server tests (Vitest): `cd server && pnpm test`
 
-3. Start the development servers
+## API
 
-```bash
-# Terminal 1 - Start backend (runs on port 3001)
-cd server && npm run dev
+GraphQL: `POST /api/graphql`. The schema is in `server/src/graphql/schema.ts`.
 
-# Terminal 2 - Start frontend (runs on port 5173)
-cd client && npm run dev
-```
+REST:
 
-4. Open [http://localhost:5173/oilers-analytic/](http://localhost:5173/oilers-analytic/) in your browser
-
-## API Endpoints
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/initial` | Combined initial data (roster, games, team stats, player stats) |
+| Route | Returns |
+| --- | --- |
+| `GET /api/initial` | Roster, games, team stats and player stats in one call |
 | `GET /api/players` | Oilers roster |
-| `GET /api/players/:id` | Individual player stats |
+| `GET /api/players/:id` | One player's stats |
 | `GET /api/games` | Recent completed games |
-| `GET /api/games/:id/shots` | Shot map data for a game |
+| `GET /api/games/:id/shots` | Shots for a game |
 | `GET /api/games/:id/scorers` | Goal scorers for a game |
 | `GET /api/stats/team` | Team standings and stats |
-| `GET /api/stats/corsi/:gameId` | Corsi flow data for a game |
+| `GET /api/stats/corsi/:gameId` | Corsi flow for a game |
 | `GET /api/health` | Health check |
 
-## Deployment
+## Deploying
 
-### Backend (Render)
-The server is deployed on [Render](https://render.com). Push to `main` triggers auto-deploy.
-
-### Frontend
-Build the client for production:
-```bash
-cd client && npm run build
-```
-The built files will be in `client/dist/`.
+The client build (`cd client && pnpm build`, output in `client/dist/`) is served as static files from my portfolio site. The API runs on Render.
 
 ## License
 
 MIT
-
-## Author
-
-**Shrishti Sharma** - [sshrishti.com](https://sshrishti.com)
