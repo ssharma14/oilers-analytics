@@ -33,7 +33,5 @@
   "engines": {
     "node": ">=18"
   },
-  "overrides": {
-    "@graphql-tools/utils": "^13.2.3"
-  }
+  "packageManager": "pnpm@10.18.1"
 }
