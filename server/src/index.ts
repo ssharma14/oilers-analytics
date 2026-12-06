@@ -4,7 +4,12 @@ import playersRouter from './routes/players';
 import gamesRouter from './routes/games';
 import statsRouter from './routes/stats';
 import { parseIdQuery, parseSeason } from './validation';
-import { getOilersRoster, getTeamStats, getOilersSchedule, getPlayerStats } from './services/nhlApi';
+import { getOilersRoster, getTeamStats, getPlayerStats } from './services/nhlApi';
+import { getRecentGames } from './services/gameData';
+import { ApolloServer } from '@apollo/server';
+import { expressMiddleware } from '@as-integrations/express5';
+import { typeDefs } from './graphql/schema';
+import { resolvers } from './graphql/resolvers';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -13,7 +18,7 @@ const PORT = process.env.PORT || 3001;
 const corsOptions = {
   origin: process.env.ALLOWED_ORIGINS
     ? process.env.ALLOWED_ORIGINS.split(',')
-    : ['http://localhost:5173', 'http://localhost:3001', 'https://sshrishti.com', 'https://www.sshrishti.com'],
+    : ['http://localhost:5173', 'http://localhost:3001', 'https://sshrishti.com', 'https://www.sshrishti.com'], 
 };
 app.use(cors(corsOptions));
 app.use(express.json());
@@ -41,19 +46,13 @@ app.get('/api/initial', async (req, res) => {
     }
 
     // Fetch all initial data in parallel
-    const [roster, teamStats, scheduleData, player1Stats, player2Stats] = await Promise.all([
+    const [roster, teamStats, completedGames, player1Stats, player2Stats] = await Promise.all([
       getOilersRoster(),
       getTeamStats(),
-      getOilersSchedule(season),
+      getRecentGames(season),
       getPlayerStats(player1Id),
       getPlayerStats(player2Id),
     ]);
-
-    // Filter to completed games only
-    const completedGames = scheduleData
-      .filter((game: any) => game.gameState === 'OFF' || game.gameState === 'FINAL')
-      .slice(-20)
-      .reverse();
 
     res.json({
       roster,
@@ -68,6 +67,25 @@ app.get('/api/initial', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+// Mount GraphQL on `/api/graphql` and share the same CORS settings.
+const startServer = async () => {
+  const apolloServer = new ApolloServer({
+    typeDefs,
+    resolvers,
+    includeStacktraceInErrorResponses: false,
+  });
+  await apolloServer.start();
+
+  app.use('/api/graphql', expressMiddleware(apolloServer));
+
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error('Failed to start server:', error);
+  process.exit(1);
 });
+
+
