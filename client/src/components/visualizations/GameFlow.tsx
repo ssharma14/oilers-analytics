@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react';
 import * as d3 from 'd3';
+// d3 7.9.2 is marked side-effect free, so the build can drop the code that
+// adds .transition() to selections. Import it directly to keep it.
+import 'd3-transition';
 import type { CorsiFlowPoint } from '../../types/hockey';
 
 interface GameFlowProps {
