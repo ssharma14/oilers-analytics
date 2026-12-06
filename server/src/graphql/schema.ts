@@ -85,7 +85,7 @@ type LocalizedText { default: String! }
   type Query {
     roster: [Player!]!
     player(id: Int!): PlayerStats
-    games(season: String = "now"): [Game!]!
+    games(season: String = "now", limit: Int = 20): [Game!]!
     game(id: Int!): Game
     teamStats: TeamStats
   }

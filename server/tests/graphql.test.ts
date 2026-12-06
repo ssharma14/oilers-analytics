@@ -207,6 +207,16 @@ describe('games(season)', () => {
     expect((data?.games as any[]).map((g) => g.id)).toEqual([2026020456, 2026020441, 2026020427]);
   });
 
+  it('returns only the newest games with limit', async () => {
+    const { data } = await run(`{ games(season: "20262027", limit: 2) { id } }`);
+    expect((data?.games as any[]).map((g) => g.id)).toEqual([2026020456, 2026020441]);
+  });
+
+  it('rejects a limit outside 1-20', async () => {
+    const { errors } = await run(`{ games(limit: 0) { id } }`);
+    expect(errors?.[0].extensions?.code).toBe('BAD_USER_INPUT');
+  });
+
   it('rejects a bad season with BAD_USER_INPUT', async () => {
     const { errors } = await run(`{ games(season: "abc") { id } }`);
     expect(errors?.[0].extensions?.code).toBe('BAD_USER_INPUT');

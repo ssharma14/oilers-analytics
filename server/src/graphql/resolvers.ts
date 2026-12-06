@@ -18,12 +18,15 @@ export const resolvers = {
   Query: {
     roster: () => getOilersRoster(),
     teamStats: () => getTeamStats(),
-    games: (_parent: unknown, args: { season: string }) => {
+    games: (_parent: unknown, args: { season: string; limit: number }) => {
       const season = parseSeason(args.season);
       if (season === null) {
         throw new GraphQLError('Invalid season', { extensions: { code: 'BAD_USER_INPUT' } });
       }
-      return getRecentGames(season);
+      if (args.limit < 1 || args.limit > 20) {
+        throw new GraphQLError('limit must be 1-20', { extensions: { code: 'BAD_USER_INPUT' } });
+      }
+      return getRecentGames(season, args.limit);
     },
     player: (_parent: unknown, args: { id: number }) => {
       if (args.id <= 0) {

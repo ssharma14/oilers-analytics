@@ -122,6 +122,7 @@ export function TeamTrends({ data, title = 'Team Performance Trends' }: TeamTren
         type: 'linear' as const,
         display: true,
         position: 'left' as const,
+        beginAtZero: true,
         grid: { color: '#252542' },
         ticks: { color: '#9ca3af' },
         title: {
@@ -145,8 +146,8 @@ export function TeamTrends({ data, title = 'Team Performance Trends' }: TeamTren
             text: 'Corsi%',
             color: '#22c55e',
           },
-          min: 40,
-          max: 60,
+          suggestedMin: 40,
+          suggestedMax: 60,
         },
       }),
     },
@@ -159,7 +160,7 @@ export function TeamTrends({ data, title = 'Team Performance Trends' }: TeamTren
         <Line data={chartData} options={options} />
       </div>
       <p className="text-xs text-gray-500 mt-2 text-center">
-        Rolling 5-game averages for goals and shot attempt differential (Corsi%).
+        Goals and Corsi% in each of the last 10 games.
       </p>
     </div>
   );

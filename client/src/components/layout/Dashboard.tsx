@@ -8,9 +8,9 @@ import { TeamTrends } from '../visualizations/TeamTrends';
 import { StatCard } from '../ui/StatCard';
 import { GameSelector } from '../ui/GameSelector';
 import { PlayerSelector } from '../ui/PlayerSelector';
-import { useDashboardData, useGameDetail, usePlayerStats } from '../../hooks/useNHLData';
+import { useDashboardData, useGameDetail, usePlayerStats, useTrends } from '../../hooks/useNHLData';
 import { formatPercent } from '../../utils/statsCalculations';
-import type { NHLPlayerResponse } from '../../types/hockey';
+import type { Game, NHLPlayerResponse } from '../../types/hockey';
 
 const MCDAVID_ID = 8478402;
 const DRAISAITL_ID = 8477934;
@@ -62,6 +62,23 @@ function transformPlayerData(playerData: NHLPlayerResponse | null | undefined): 
   };
 }
 
+function buildTrendData(games: Game[], corsi: { id: number; corsi: { corsiPercent: number } }[] | null) {
+  const last10 = games.slice(0, 10).reverse();
+  const corsiById = new Map(corsi?.map(g => [g.id, g.corsi.corsiPercent]));
+  const edmSide = (game: Game) =>
+    game.homeTeam.abbrev === 'EDM' ? [game.homeTeam, game.awayTeam] : [game.awayTeam, game.homeTeam];
+
+  return {
+    labels: last10.map(game => {
+      const date = new Date(game.gameDate).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+      return `${date} ${edmSide(game)[1].abbrev}`;
+    }),
+    goalsFor: last10.map(game => edmSide(game)[0].score ?? 0),
+    goalsAgainst: last10.map(game => edmSide(game)[1].score ?? 0),
+    corsiPercent: corsi ? last10.map(game => Number((corsiById.get(game.id) ?? 50).toFixed(1))) : undefined,
+  };
+}
+
 export function Dashboard() {
   const [pickedGameId, setSelectedGameId] = useState<number | null>(null);
   const [selectedPlayer1, setSelectedPlayer1] = useState<number | null>(MCDAVID_ID);
@@ -90,6 +107,7 @@ export function Dashboard() {
   const { data: player1StatsRaw } = usePlayerStats(initialData ? selectedPlayer1 : null);
   const { data: player2StatsRaw } = usePlayerStats(initialData ? selectedPlayer2 : null);
 
+  const trendCorsi = useTrends(!!initialData);
   const player1Data = transformPlayerData(player1StatsRaw);
   const player2Data = transformPlayerData(player2StatsRaw);
 
@@ -117,13 +135,6 @@ export function Dashboard() {
   const defaultPlayer1 = { name: 'Loading...', goals: 0, assists: 0, points: 0, shots: 0, plusMinus: 0, toi: 0 };
   const defaultPlayer2 = { name: 'Loading...', goals: 0, assists: 0, points: 0, shots: 0, plusMinus: 0, toi: 0 };
 
-  // Sample trend data
-  const trendData = {
-    labels: ['Game 1', 'Game 2', 'Game 3', 'Game 4', 'Game 5', 'Game 6', 'Game 7', 'Game 8', 'Game 9', 'Game 10'],
-    goalsFor: [4, 3, 5, 2, 4, 6, 3, 4, 5, 3],
-    goalsAgainst: [2, 4, 3, 1, 3, 2, 4, 3, 2, 4],
-    corsiPercent: [52, 48, 55, 51, 49, 54, 50, 53, 51, 52]
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -224,7 +235,7 @@ export function Dashboard() {
 
           {/* Team Trends */}
           <TeamTrends
-            data={trendData}
+            data={buildTrendData(games || [], trendCorsi)}
             title="Recent Performance (Last 10 Games)"
           />
         </div>

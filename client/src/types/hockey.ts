@@ -99,13 +99,6 @@ export interface GameScorer {
   teamId?: number;
 }
 
-export interface XGLeader {
-  name: string;
-  goals: number;
-  xG: number;
-  difference: number;
-}
-
 export interface TeamStats {
   teamName: { default: string };
   teamAbbrev: { default: string };

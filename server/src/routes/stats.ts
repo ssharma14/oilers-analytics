@@ -27,23 +27,4 @@ router.get('/corsi/:gameId', requireNumericParam('gameId'), async (req, res) => 
   }
 });
 
-// GET /api/stats/xg-leaders
-router.get('/xg-leaders', async (req, res) => {
-  try {
-    // This would ideally pull from MoneyPuck CSV data
-    // For now, return sample data structure
-    const leaders = [
-      { name: 'Connor McDavid', goals: 32, xG: 28.5, difference: 3.5 },
-      { name: 'Leon Draisaitl', goals: 29, xG: 26.2, difference: 2.8 },
-      { name: 'Zach Hyman', goals: 22, xG: 24.1, difference: -2.1 },
-      { name: 'Ryan Nugent-Hopkins', goals: 15, xG: 13.8, difference: 1.2 },
-      { name: 'Evan Bouchard', goals: 12, xG: 10.5, difference: 1.5 }
-    ];
-    res.json(leaders);
-  } catch (error) {
-    console.error('Error fetching xG leaders:', error);
-    res.status(500).json({ error: 'Failed to fetch xG leaders' });
-  }
-});
-
 export default router;

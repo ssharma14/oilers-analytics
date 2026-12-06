@@ -112,3 +112,16 @@ export const PLAYER_STATS_QUERY: TypedDocumentNode<
   }
   ${PLAYER_STATS_FIELDS}
 `;
+
+export interface TrendsData {
+  games: { id: number; corsi: { corsiPercent: number } }[];
+}
+
+export const TRENDS_QUERY: TypedDocumentNode<TrendsData, { season?: string }> = gql`
+  query Trends($season: String) {
+    games(season: $season, limit: 10) {
+      id
+      corsi { corsiPercent }
+    }
+  }
+`;

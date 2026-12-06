@@ -13,6 +13,8 @@ export const client = new ApolloClient({
       Shot: { keyFields: false },
       // otherwise every game's EDM team merges into one object and the scores break
       TeamInfo: { keyFields: false },
+      // Trends only asks for corsiPercent, GameDetail for the rest
+      Corsi: { merge: true },
     },
   }),
 });

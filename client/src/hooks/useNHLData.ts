@@ -5,6 +5,7 @@ import {
   DASHBOARD_QUERY,
   GAME_DETAIL_QUERY,
   PLAYER_STATS_QUERY,
+  TRENDS_QUERY,
 } from '../graphql/queries';
 
 // Use relative URL in development (proxied by Vite), absolute URL in production
@@ -75,4 +76,11 @@ export function usePlayerStats(playerId: number | null) {
     loading,
     error: error?.message ?? null,
   };
+}
+
+// Corsi% for the last 10 games. Needs every game's play-by-play, so it
+// runs after the dashboard has loaded.
+export function useTrends(enabled: boolean, season?: string) {
+  const { data } = useQuery(TRENDS_QUERY, { variables: { season }, skip: !enabled });
+  return data?.games ?? null;
 }

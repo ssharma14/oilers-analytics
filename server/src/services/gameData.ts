@@ -2,12 +2,12 @@ import { extractShots, getGamePlayByPlay, getOilersSchedule, type GameInfo } fro
 
 const OILERS_ABBREV = 'EDM';
 
-export async function getRecentGames(season: string): Promise<GameInfo[]> {
+export async function getRecentGames(season: string, limit = 20): Promise<GameInfo[]> {
   const games = await getOilersSchedule(season);
   return games
     .filter((game) => game.gameState === 'OFF' || game.gameState === 'FINAL')
     .sort((a, b) => new Date(b.gameDate).getTime() - new Date(a.gameDate).getTime())
-    .slice(0, 20);
+    .slice(0, limit);
 }
 
 export async function getGameShots(gameId: number) {
