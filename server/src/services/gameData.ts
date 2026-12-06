@@ -1,5 +1,7 @@
 import { extractShots, getGamePlayByPlay, getOilersSchedule, type GameInfo } from './nhlApi';
 
+const OILERS_ABBREV = 'EDM';
+
 // The last 20 completed games, most recent first.
 export async function getRecentGames(season: string): Promise<GameInfo[]> {
   const games = await getOilersSchedule(season);
@@ -29,16 +31,21 @@ export async function getGameShots(gameId: number) {
   return shotsWithNames;
 }
 
-//get corsi for a game
+// Corsi for a game, from the Oilers' side: corsiFor, corsiAgainst,
+// corsiPercent and the flow's differential count the Oilers' attempts as
+// "for", whether they played at home or away. homeCorsi and awayCorsi stay
+// by venue. (For a game without the Oilers, the home team is "for".)
 export async function getGameCorsi(gameId: number) {
   const pbp = await getGamePlayByPlay(gameId);
 
   // Corsi events: shots on goal, missed shots, blocked shots, goals.
   const corsiEvents = ['shot-on-goal', 'missed-shot', 'blocked-shot', 'goal'];
   const homeTeamId = pbp.homeTeam.id;
+  const oilersAway = pbp.awayTeam.abbrev === OILERS_ABBREV;
 
   let homeCorsi = 0;
   let awayCorsi = 0;
+  const forAgainst = () => oilersAway ? [awayCorsi, homeCorsi] : [homeCorsi, awayCorsi];
 
   const flow = pbp.plays
     .filter(play =>
@@ -47,6 +54,7 @@ export async function getGameCorsi(gameId: number) {
       play.details?.eventOwnerTeamId !== undefined)
     .map(play => {
       play.details!.eventOwnerTeamId === homeTeamId ? homeCorsi++ : awayCorsi++;
+      const [corsiFor, corsiAgainst] = forAgainst();
       return {
         period: play.periodDescriptor.number,
         time: play.timeInPeriod,
@@ -55,17 +63,18 @@ export async function getGameCorsi(gameId: number) {
         situationCode: play.situationCode,
         homeCorsi,
         awayCorsi,
-        differential: homeCorsi - awayCorsi,
+        differential: corsiFor - corsiAgainst,
       };
     });
 
-  const total = homeCorsi + awayCorsi;
+  const [corsiFor, corsiAgainst] = forAgainst();
+  const total = corsiFor + corsiAgainst;
   return {
     homeCorsi,
     awayCorsi,
-    corsiFor: homeCorsi,
-    corsiAgainst: awayCorsi,
-    corsiPercent: total ? (homeCorsi / total) * 100 : 50,
+    corsiFor,
+    corsiAgainst,
+    corsiPercent: total ? (corsiFor / total) * 100 : 50,
     flow,
   };
 }

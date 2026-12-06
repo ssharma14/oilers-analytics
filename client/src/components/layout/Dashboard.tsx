@@ -81,6 +81,12 @@ export function Dashboard() {
   // Until the user picks a game, show the most recent one
   const selectedGameId = pickedGameId ?? games?.[0]?.id ?? null;
 
+  // The opponent, for the game flow chart (Corsi comes from the Oilers' side)
+  const selectedGame = games?.find(game => game.id === selectedGameId);
+  const opponent = selectedGame
+    ? (selectedGame.homeTeam.abbrev === 'EDM' ? selectedGame.awayTeam.abbrev : selectedGame.homeTeam.abbrev)
+    : 'OPP';
+
   // Shots, Corsi and scorers for the selected game, in one request
   const { data: gameDetail } = useGameDetail(selectedGameId);
   const shots = gameDetail?.shots ?? null;
@@ -195,8 +201,8 @@ export function Dashboard() {
         <section className="mb-6">
           <GameFlow
             data={corsiData?.flow || []}
-            homeTeam="EDM"
-            awayTeam="OPP"
+            team="EDM"
+            opponent={opponent}
             title="Game Flow (Corsi Differential)"
           />
         </section>
@@ -238,7 +244,7 @@ export function Dashboard() {
         {/* Footer */}
         <footer className="mt-12 pt-6 border-t border-surface-light text-center text-gray-500 text-sm">
           <p>
-            Data sourced from NHL API | Built with React, D3.js, Chart.js
+            Data sourced from NHL API | Built with React, GraphQL, D3.js, Chart.js
           </p>
           <p className="mt-1">
             Created by{' '}

@@ -76,7 +76,9 @@ export interface Shot {
   xG?: number;
 }
 
-// Corsi/Stats types
+// Corsi/Stats types. homeCorsi and awayCorsi are by venue; corsiFor,
+// corsiAgainst, corsiPercent and the flow's differential are from the
+// Oilers' side, home or away.
 export interface CorsiData {
   homeCorsi: number;
   awayCorsi: number;

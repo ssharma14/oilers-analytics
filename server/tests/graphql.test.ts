@@ -27,6 +27,7 @@ const EDM = 22;
 const WSH = 15;
 const GAME_ID = 2026020456;
 const CACHE_GAME_ID = 2026020441; // a separate id, so the cache test starts cold
+const AWAY_GAME_ID = 2026020622; // the same plays with EDM as the away team (Dec 28 @ WSH)
 
 const MCDAVID = 8478402;
 const DRAISAITL = 8477934;
@@ -59,12 +60,15 @@ function player(teamId: number, playerId: number, first: string, last: string, s
 }
 
 function makePbp(id: number) {
+  const edm = { id: EDM, abbrev: 'EDM', score: 4 };
+  const wsh = { id: WSH, abbrev: 'WSH', score: 2 };
+  const edmAway = id === AWAY_GAME_ID;
   return {
     id,
     gameDate: '2026-12-03',
     gameState: 'OFF',
-    homeTeam: { id: EDM, abbrev: 'EDM', score: 4 },
-    awayTeam: { id: WSH, abbrev: 'WSH', score: 2 },
+    homeTeam: edmAway ? wsh : edm,
+    awayTeam: edmAway ? edm : wsh,
     rosterSpots: [
       player(EDM, MCDAVID, 'Connor', 'McDavid', 97, 'C'),
       player(EDM, DRAISAITL, 'Leon', 'Draisaitl', 29, 'C'),
@@ -118,7 +122,7 @@ function notFound() {
 // Fake NHL API: answer by URL, 404 for anything else.
 mockGet.mockImplementation(async (url: string) => {
   const pbp = url.match(/\/gamecenter\/(\d+)\/play-by-play$/);
-  if (pbp && [GAME_ID, CACHE_GAME_ID].includes(Number(pbp[1]))) {
+  if (pbp && [GAME_ID, CACHE_GAME_ID, AWAY_GAME_ID].includes(Number(pbp[1]))) {
     return { data: makePbp(Number(pbp[1])) };
   }
   if (url.includes('/club-schedule-season/EDM/')) return { data: schedule };
@@ -140,7 +144,7 @@ const GAME_QUERY = `
     game(id: $id) {
       id
       shots { eventId type shooterName }
-      corsi { homeCorsi awayCorsi corsiPercent flow { differential } }
+      corsi { homeCorsi awayCorsi corsiFor corsiAgainst corsiPercent flow { differential } }
       scorers { name goals }
     }
   }`;
@@ -165,6 +169,8 @@ describe('game(id)', () => {
     // Corsi: EDM 3,4,5,7,8,10 / WSH 2,6,9; shootout and faceoff left out.
     expect(game.corsi.homeCorsi).toBe(6);
     expect(game.corsi.awayCorsi).toBe(3);
+    expect(game.corsi.corsiFor).toBe(6);
+    expect(game.corsi.corsiAgainst).toBe(3);
     expect(game.corsi.corsiPercent).toBeCloseTo(66.67, 1);
     expect(game.corsi.flow).toHaveLength(9);
     expect(game.corsi.flow.at(-1).differential).toBe(3);
@@ -175,6 +181,21 @@ describe('game(id)', () => {
       { name: 'Leon Draisaitl', goals: 1 },
       { name: 'Connor McDavid', goals: 1 },
     ]);
+  });
+
+  it("counts Corsi from the Oilers' side in an away game", async () => {
+    const { data, errors } = await run(GAME_QUERY, { id: AWAY_GAME_ID });
+    expect(errors).toBeUndefined();
+    const corsi = (data?.game as any).corsi;
+
+    // By venue, the numbers swap...
+    expect(corsi.homeCorsi).toBe(3);
+    expect(corsi.awayCorsi).toBe(6);
+    // ...but from the Oilers' side they're the same as the home game.
+    expect(corsi.corsiFor).toBe(6);
+    expect(corsi.corsiAgainst).toBe(3);
+    expect(corsi.corsiPercent).toBeCloseTo(66.67, 1);
+    expect(corsi.flow.at(-1).differential).toBe(3);
   });
 
   it('fetches the play-by-play once and serves the rest from the cache', async () => {

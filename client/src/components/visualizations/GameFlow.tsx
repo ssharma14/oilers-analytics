@@ -7,15 +7,15 @@ import type { CorsiFlowPoint } from '../../types/hockey';
 
 interface GameFlowProps {
   data: CorsiFlowPoint[];
-  homeTeam?: string;
-  awayTeam?: string;
+  team?: string;      // above the line: differential is from this team's side
+  opponent?: string;  // below the line
   title?: string;
 }
 
 export function GameFlow({
   data,
-  homeTeam = 'EDM',
-  awayTeam = 'OPP',
+  team = 'EDM',
+  opponent = 'OPP',
   title = 'Game Flow (Corsi Differential)'
 }: GameFlowProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -52,7 +52,7 @@ export function GameFlow({
     // Define gradient for area fill
     const defs = svg.append('defs');
 
-    // Gradient for positive (home winning)
+    // Gradient for positive (team ahead)
     const gradientPositive = defs.append('linearGradient')
       .attr('id', 'area-gradient-positive')
       .attr('x1', '0%').attr('y1', '0%')
@@ -66,7 +66,7 @@ export function GameFlow({
       .attr('stop-color', '#FF4C00')
       .attr('stop-opacity', 0);
 
-    // Gradient for negative (away winning)
+    // Gradient for negative (opponent ahead)
     const gradientNegative = defs.append('linearGradient')
       .attr('id', 'area-gradient-negative')
       .attr('x1', '0%').attr('y1', '100%')
@@ -217,7 +217,7 @@ export function GameFlow({
       .attr('fill', '#FF4C00')
       .attr('font-weight', 'bold')
       .attr('font-size', '14px')
-      .text(`↑ ${homeTeam}`);
+      .text(`↑ ${team}`);
 
     g.append('text')
       .attr('x', width - 10)
@@ -226,7 +226,7 @@ export function GameFlow({
       .attr('fill', '#3b82f6')
       .attr('font-weight', 'bold')
       .attr('font-size', '14px')
-      .text(`↓ ${awayTeam}`);
+      .text(`↓ ${opponent}`);
 
     // Final differential label
     const finalDiff = data[data.length - 1]?.differential || 0;
@@ -239,14 +239,14 @@ export function GameFlow({
       .attr('dominant-baseline', 'middle')
       .text(finalDiff > 0 ? `+${finalDiff}` : finalDiff.toString());
 
-  }, [data, homeTeam, awayTeam]);
+  }, [data, team, opponent]);
 
   return (
     <div className="chart-container">
       <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
       <svg ref={svgRef} className="w-full h-auto" />
       <p className="text-xs text-gray-500 mt-2 text-center">
-        Corsi measures all shot attempts. Above the line = {homeTeam} controlling play.
+        Corsi measures all shot attempts. Above the line = {team} controlling play.
       </p>
     </div>
   );
