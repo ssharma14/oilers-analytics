@@ -16,14 +16,13 @@ function formatGameLabel(game: Game): string {
   });
 
   const isHome = game.homeTeam.abbrev === 'EDM';
-  const opponent = isHome ? game.awayTeam.abbrev : game.homeTeam.abbrev;
+  const [edm, opp] = isHome ? [game.homeTeam, game.awayTeam] : [game.awayTeam, game.homeTeam];
   const location = isHome ? 'vs' : '@';
 
-  const score = game.homeTeam.score !== undefined
-    ? `${game.homeTeam.score}-${game.awayTeam.score}`
-    : '';
+  // EDM's score first
+  const score = edm.score !== undefined ? `${edm.score}-${opp.score}` : '';
 
-  return `${date} ${location} ${opponent} ${score}`.trim();
+  return `${date} ${location} ${opp.abbrev} ${score}`.trim();
 }
 
 export function GameSelector ({ games, selectedGameId, onSelect, loading }: GameSelectorProps) {

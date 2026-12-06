@@ -86,8 +86,9 @@ export function Dashboard() {
   const corsiData = gameDetail?.corsi ?? null;
   const gameScorers = gameDetail?.scorers ?? null;
 
-  const { data: player1StatsRaw } = usePlayerStats(selectedPlayer1);
-  const { data: player2StatsRaw } = usePlayerStats(selectedPlayer2);
+  // wait for the Dashboard query so the default players come from the cache
+  const { data: player1StatsRaw } = usePlayerStats(initialData ? selectedPlayer1 : null);
+  const { data: player2StatsRaw } = usePlayerStats(initialData ? selectedPlayer2 : null);
 
   const player1Data = transformPlayerData(player1StatsRaw);
   const player2Data = transformPlayerData(player2StatsRaw);
