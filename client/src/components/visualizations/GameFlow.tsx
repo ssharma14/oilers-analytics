@@ -229,9 +229,18 @@ export function GameFlow({
 
   return (
     <div className="chart-container">
-      <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
-      <svg ref={svgRef} className="w-full h-auto" />
-      <p className="text-xs text-gray-500 mt-2 text-center">
+      <h2 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h2>
+      <svg
+        ref={svgRef}
+        className="w-full h-auto"
+        role="img"
+        aria-label={
+          data.length === 0
+            ? 'Game flow chart: no data for this game.'
+            : `Game flow chart of the Corsi differential between ${team} and ${opponent}. Final differential: ${data[data.length - 1].differential > 0 ? '+' : ''}${data[data.length - 1].differential}.`
+        }
+      />
+      <p className="text-xs text-gray-400 mt-2 text-center">
         Corsi measures all shot attempts. Above the line = {team} controlling play.
       </p>
     </div>

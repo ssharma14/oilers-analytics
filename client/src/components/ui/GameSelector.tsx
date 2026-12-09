@@ -34,9 +34,10 @@ export function GameSelector ({ games, selectedGameId, onSelect, loading }: Game
 
   return (
     <select
+      aria-label="Game"
       value={selectedGameId || ''}
       onChange={(e) => onSelect(Number(e.target.value))}
-      className="bg-surface border border-surface-light rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-oilers-orange transition-colors"
+      className="bg-surface border border-surface-light rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-oilers-orange focus-visible:ring-2 focus-visible:ring-oilers-orange transition-colors max-w-full"
     >
       <option value="">Select a game...</option>
       {games.map((game) => (

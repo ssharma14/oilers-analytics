@@ -10,7 +10,7 @@ export function Header({ children }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <img src={logo} alt="Logo" width={34} height={34}/>
+            <img src={logo} alt="" width={34} height={34}/>
             <div>
               <h1 className="text-xl font-bold text-oilers-white">
                 Edmonton Oilers Analytics

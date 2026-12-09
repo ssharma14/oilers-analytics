@@ -17,27 +17,27 @@ const DRAISAITL_ID = 8477934;
 
 function LoadingScreen({ message }: { message: string }) {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center">
+    <main className="min-h-screen bg-background flex flex-col items-center justify-center">
       <div className="text-center">
         {/* Oilers logo placeholder / spinner */}
-        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-oilers-orange animate-pulse flex items-center justify-center">
+        <div aria-hidden="true" className="w-20 h-20 mx-auto mb-6 rounded-full bg-oilers-orange animate-pulse flex items-center justify-center">
           <svg className="w-12 h-12 text-oilers-navy animate-spin" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
         </div>
-        <h2 className="text-xl font-bold text-white mb-2">Edmonton Oilers Analytics</h2>
-        <p className="text-gray-400 mb-4">{message}</p>
-        <div className="flex justify-center gap-1">
+        <h1 className="text-xl font-bold text-white mb-2">Edmonton Oilers Analytics</h1>
+        <p role="status" className="text-gray-400 mb-4">{message}</p>
+        <div aria-hidden="true" className="flex justify-center gap-1">
           <div className="w-2 h-2 bg-oilers-orange rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
           <div className="w-2 h-2 bg-oilers-orange rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
           <div className="w-2 h-2 bg-oilers-orange rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
         </div>
-        <p className="text-gray-500 text-sm mt-6">
+        <p className="text-gray-400 text-sm mt-6">
           First load may take up to 60 seconds while the server wakes up
         </p>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -117,18 +117,20 @@ export function Dashboard() {
 
   if (initialError) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-bold text-red-500 mb-2">Connection Error</h2>
+      <main className="min-h-screen bg-background flex flex-col items-center justify-center">
+        <div role="alert" className="text-center">
+          <h1 className="text-xl font-bold text-red-500 mb-2">Connection Error</h1>
           <p className="text-gray-400 mb-4">{initialError}</p>
+          {/* Navy text on orange: white on this orange is only 3.3:1. */}
           <button
+            type="button"
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-oilers-orange text-white rounded hover:bg-orange-600 transition"
+            className="px-4 py-2 bg-oilers-orange text-oilers-navy font-semibold rounded hover:bg-orange-600 transition"
           >
             Retry
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -210,7 +212,7 @@ export function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Player Comparison */}
           <div>
-            <div className="flex gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-3 mb-4 sm:flex sm:gap-4">
               <PlayerSelector
                 players={roster || []}
                 selectedPlayerId={selectedPlayer1}
@@ -241,7 +243,7 @@ export function Dashboard() {
         </div>
 
         {/* Footer */}
-        <footer className="mt-12 pt-6 border-t border-surface-light text-center text-gray-500 text-sm">
+        <footer className="mt-12 pt-6 border-t border-surface-light text-center text-gray-400 text-sm">
           <p>
             Data sourced from NHL API | Built with React, GraphQL, D3.js, Chart.js
           </p>
@@ -251,7 +253,7 @@ export function Dashboard() {
               href="https://sshrishti.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-oilers-orange hover:underline"
+              className="text-oilers-orange underline hover:no-underline"
             >
               Shrishti
             </a>

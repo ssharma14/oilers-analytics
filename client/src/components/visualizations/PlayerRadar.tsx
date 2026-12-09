@@ -133,9 +133,9 @@ export function PlayerRadar({
 
   return (
     <div className="chart-container">
-      <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
+      <h2 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h2>
       <div className="h-72">
-        <Radar data={data} options={options} />
+        <Radar data={data} options={options} aria-label={`Radar chart comparing ${player1.name} and ${player2.name}. Their stats are listed below.`} />
       </div>
       <div className="grid grid-cols-2 gap-4 mt-4 text-sm">
         <PlayerStatsList player={player1} color="#FF4C00" />

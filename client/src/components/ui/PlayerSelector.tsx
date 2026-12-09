@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Player } from '../../types/hockey';
 
 interface PlayerSelectorProps {
@@ -15,6 +16,8 @@ export function PlayerSelector({
   label = 'Select Player',
   loading
 }: PlayerSelectorProps) {
+  const selectId = useId();
+
   if (loading) {
     return (
       <div className="animate-pulse bg-surface-light rounded-lg h-10 w-48"></div>
@@ -26,12 +29,15 @@ export function PlayerSelector({
   const goalies = players.filter(p => p.positionCode === 'G');
 
   return (
-    <div className="relative">
-      <label className="block text-xs text-gray-400 mb-1">{label}</label>
+    // min-w-0 + w-full: the two selectors share one row and shrink with it on
+    // narrow phones instead of pushing the second one off the screen.
+    <div className="relative min-w-0">
+      <label htmlFor={selectId} className="block text-xs text-gray-400 mb-1">{label}</label>
       <select
+        id={selectId}
         value={selectedPlayerId || ''}
         onChange={(e) => onSelect(Number(e.target.value))}
-        className="bg-surface border border-surface-light rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-oilers-orange transition-colors min-w-[180px]"
+        className="bg-surface border border-surface-light rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-oilers-orange focus-visible:ring-2 focus-visible:ring-oilers-orange transition-colors w-full truncate sm:min-w-[180px]"
       >
         <option value="">Choose...</option>
 

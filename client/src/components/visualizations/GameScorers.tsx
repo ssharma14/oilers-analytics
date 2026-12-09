@@ -22,8 +22,8 @@ export function GameScorers({ scorers, title = 'Game Goal Scorers' }: GameScorer
   if (scorers.length === 0) {
     return (
       <div className="chart-container">
-        <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
-        <div className="h-64 flex items-center justify-center text-gray-500">
+        <h2 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h2>
+        <div className="h-64 flex items-center justify-center text-gray-400">
           Select a game to see goal scorers
         </div>
       </div>
@@ -85,11 +85,11 @@ export function GameScorers({ scorers, title = 'Game Goal Scorers' }: GameScorer
 
   return (
     <div className="chart-container">
-      <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
+      <h2 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h2>
       <div className="h-64">
-        <Bar data={data} options={options} />
+        <Bar data={data} options={options} aria-label={`Bar chart of goal scorers: ${scorers.map((s) => `${s.name} ${s.goals}`).join(', ')}.`} />
       </div>
-      <p className="text-xs text-gray-500 mt-2 text-center">
+      <p className="text-xs text-gray-400 mt-2 text-center">
         Goal scorers in the selected game
       </p>
     </div>

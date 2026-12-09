@@ -139,8 +139,19 @@ export function ShotMap({ shots, title = 'Shot Map', showHalfRink = true }: Shot
 
   return (
     <div className="chart-container">
-      <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
-      <svg ref={svgRef} className="w-full h-auto" />
+      <h2 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h2>
+      <svg
+        ref={svgRef}
+        className="w-full h-auto"
+        role="img"
+        aria-label={
+          shots.length === 0
+            ? 'Shot map: no shots to show.'
+            : `Shot map of the selected game: ${shotSummary
+                .map(([type, label]) => `${label}: ${shots.filter((s) => s.type === type).length}`)
+                .join(', ')}.`
+        }
+      />
       <div className="flex justify-center gap-6 mt-4 text-sm">
         <LegendItem color="var(--color-chart-goal)" label="Goal" />
         <LegendItem color="var(--color-chart-shot)" label="Shot on Goal" />
@@ -150,6 +161,14 @@ export function ShotMap({ shots, title = 'Shot Map', showHalfRink = true }: Shot
     </div>
   );
 }
+
+// Text alternative for the shot map: totals per shot type.
+const shotSummary: [Shot['type'], string][] = [
+  ['goal', 'goals'],
+  ['shot-on-goal', 'shots on goal'],
+  ['missed-shot', 'missed'],
+  ['blocked-shot', 'blocked'],
+];
 
 function LegendItem({ color, label }: { color: string; label: string }) {
   return (

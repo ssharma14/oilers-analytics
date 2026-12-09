@@ -155,11 +155,11 @@ export function TeamTrends({ data, title = 'Team Performance Trends' }: TeamTren
 
   return (
     <div className="chart-container">
-      <h3 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h3>
+      <h2 className="text-lg font-semibold mb-4 text-oilers-orange">{title}</h2>
       <div className="h-64">
-        <Line data={chartData} options={options} />
+        <Line data={chartData} options={options} aria-label="Line chart of goals for, goals against and Corsi% in each of the last 10 games." />
       </div>
-      <p className="text-xs text-gray-500 mt-2 text-center">
+      <p className="text-xs text-gray-400 mt-2 text-center">
         Goals and Corsi% in each of the last 10 games.
       </p>
     </div>
