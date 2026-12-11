@@ -70,3 +70,5 @@ The client build (`cd client && pnpm build`, output in `client/dist/`) is served
 ## License
 
 MIT
+
+Data comes from the public NHL API. This is a personal project and isn't affiliated with the NHL or the Edmonton Oilers.
