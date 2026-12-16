@@ -10,6 +10,7 @@ import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@as-integrations/express5';
 import { typeDefs } from './graphql/schema';
 import { resolvers } from './graphql/resolvers';
+import askRouter from './routes/ask';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,9 +23,11 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
+app.set('trust proxy', 1); // trust first proxy for rate limiting
 app.use('/api/players', playersRouter);
 app.use('/api/games', gamesRouter);
 app.use('/api/stats', statsRouter);
+app.use('/api/ask', askRouter);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
