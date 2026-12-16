@@ -24,7 +24,7 @@ const qdrant = new QdrantClient({
 
 // 1. classify: the LLM returns JSON with the type and any entities
 async function classify(state: typeof State.State) {
-  const res = await llm.chat.completions.create({
+  const res = await llm().chat.completions.create({
     model: MODEL,
     temperature: 0,
     response_format: { type: 'json_object' },
@@ -79,7 +79,7 @@ async function answer(state: typeof State.State) {
   if (!state.sources.length) return { answer: "I don't have that information." };
 
   const context = state.sources.map((s) => `- ${s.text}`).join('\n');
-  const res = await llm.chat.completions.create({
+  const res = await llm().chat.completions.create({
     model: MODEL,
     temperature: 0,
     messages: [

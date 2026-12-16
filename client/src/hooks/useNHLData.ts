@@ -11,7 +11,7 @@ import {
 // Use relative URL in development (proxied by Vite), absolute URL in production
 export const API_BASE = import.meta.env.DEV
   ? '/api'
-  : 'https://oilers-analytics-api.onrender.com/api';
+  : 'https://oilers-analytics.onrender.com/api';
 
 export type ServerStatus = 'connecting' | 'connected' | 'error';
 
