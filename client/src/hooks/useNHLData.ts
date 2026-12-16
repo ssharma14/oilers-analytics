@@ -9,7 +9,7 @@ import {
 } from '../graphql/queries';
 
 // Use relative URL in development (proxied by Vite), absolute URL in production
-const API_BASE = import.meta.env.DEV
+export const API_BASE = import.meta.env.DEV
   ? '/api'
   : 'https://oilers-analytics-api.onrender.com/api';
 

@@ -11,6 +11,7 @@ import { PlayerSelector } from '../ui/PlayerSelector';
 import { useDashboardData, useGameDetail, usePlayerStats, useTrends } from '../../hooks/useNHLData';
 import { formatPercent } from '../../utils/statsCalculations';
 import type { Game, NHLPlayerResponse } from '../../types/hockey';
+import { AskBox } from '../ui/AskBox';
 
 const MCDAVID_ID = 8478402;
 const DRAISAITL_ID = 8477934;
@@ -179,6 +180,11 @@ export function Dashboard() {
             trend={corsiData && corsiData.corsiPercent > 50 ? 'up' : 'down'}
             description="Shot attempt share (50% is average)"
           />
+        </section>
+
+         {/* Ask about the season */}
+        <section className="mb-6">
+          <AskBox />
         </section>
 
         {/* Main Visualizations Grid */}

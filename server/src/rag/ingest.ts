@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { pipeline } from '@huggingface/transformers';
 import { QdrantClient } from '@qdrant/js-client-rest';
 import { buildDocs, type RagDoc } from './buildDocs';
+import { embed as hfEmbed } from './embed';
 
 export const COLLECTION = 'oilers';
 export const EMBEDDING_MODEL = 'Xenova/all-MiniLM-L6-v2';
@@ -40,12 +41,10 @@ function uuidv5(name: string, namespace: string): string {
 }
 
 export async function ingest(docs: RagDoc[], qdrant: QdrantClient) {
-  const embed = await pipeline('feature-extraction', EMBEDDING_MODEL);
-
   const vectors: number[][] = [];
   for (const doc of docs) {
-    const out = await embed(doc.text, { pooling: 'mean', normalize: true });
-    vectors.push(Array.from(out.data as Float32Array));
+    const out = await hfEmbed(doc.text);
+    vectors.push(out);
   }
 
   const { exists } = await qdrant.collectionExists(COLLECTION);
