@@ -2,7 +2,7 @@ import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client';
 
 const uri = import.meta.env.DEV
   ? '/api/graphql'
-  : 'https://oilers-analytics-api.onrender.com/api/graphql';
+  : 'https://oilers-analytics.onrender.com/api/graphql';
 
 export const client = new ApolloClient({
   link: new HttpLink({ uri }),
